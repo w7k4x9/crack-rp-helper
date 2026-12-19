@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         크랙 RP 도우미
 // @namespace    https://github.com/w7k4x9/crack-rp-helper
-// @version      2.8.0
+// @version      2.8.1
 // @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='5.5' x2='0' y2='122.5' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232C9BFF'/%3E%3Cstop offset='1' stop-color='%23047CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M122.5 64.0 L122.4 68.9 L122.0 73.2 L121.5 77.2 L120.7 81.1 L119.7 84.8 L118.4 88.4 L117.0 91.9 L115.3 95.2 L113.5 98.3 L111.4 101.3 L109.1 104.1 L106.7 106.7 L104.1 109.1 L101.3 111.4 L98.3 113.5 L95.2 115.3 L91.9 117.0 L88.4 118.4 L84.8 119.7 L81.1 120.7 L77.2 121.5 L73.2 122.0 L68.9 122.4 L64.0 122.5 L59.1 122.4 L54.8 122.0 L50.8 121.5 L46.9 120.7 L43.2 119.7 L39.6 118.4 L36.1 117.0 L32.8 115.3 L29.7 113.5 L26.7 111.4 L23.9 109.1 L21.3 106.7 L18.9 104.1 L16.6 101.3 L14.5 98.3 L12.7 95.2 L11.0 91.9 L9.6 88.4 L8.3 84.8 L7.3 81.1 L6.5 77.2 L6.0 73.2 L5.6 68.9 L5.5 64.0 L5.6 59.1 L6.0 54.8 L6.5 50.8 L7.3 46.9 L8.3 43.2 L9.6 39.6 L11.0 36.1 L12.7 32.8 L14.5 29.7 L16.6 26.7 L18.9 23.9 L21.3 21.3 L23.9 18.9 L26.7 16.6 L29.7 14.5 L32.8 12.7 L36.1 11.0 L39.6 9.6 L43.2 8.3 L46.9 7.3 L50.8 6.5 L54.8 6.0 L59.1 5.6 L64.0 5.5 L68.9 5.6 L73.2 6.0 L77.2 6.5 L81.1 7.3 L84.8 8.3 L88.4 9.6 L91.9 11.0 L95.2 12.7 L98.3 14.5 L101.3 16.6 L104.1 18.9 L106.7 21.3 L109.1 23.9 L111.4 26.7 L113.5 29.7 L115.3 32.8 L117.0 36.1 L118.4 39.6 L119.7 43.2 L120.7 46.9 L121.5 50.8 L122.0 54.8 L122.4 59.1Z' fill='url%28%23g%29'/%3E%3Cpath d='M64 32c-19.9 0-36 13-36 29.3 0 9.2 5.1 17.4 13.1 22.8L38 96.5l14.9-7.6c3.5.9 7.2 1.3 11.1 1.3 19.9 0 36-13 36-29S83.9 32 64 32z' fill='%23fff'/%3E%3Cpath d='M64 46v16l10.5 6.5' fill='none' stroke='%231688FF' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E
 // @downloadURL  https://raw.githubusercontent.com/w7k4x9/crack-rp-helper/main/crack-rp-helper.user.js
 // @updateURL    https://raw.githubusercontent.com/w7k4x9/crack-rp-helper/main/crack-rp-helper.user.js
@@ -285,7 +285,7 @@
   } catch (_) {}
 
   // 화면에 보이는 버전은 설치된 스크립트(@version)를 그대로 읽는다. 예전엔 2.1.0에 고정돼 있었다.
-  const SCRIPT_VERSION = (()=>{try{const v=typeof GM_info==='object'&&GM_info&&GM_info.script&&GM_info.script.version;if(v)return String(v);}catch(_){}return '2.8.0';})();
+  const SCRIPT_VERSION = (()=>{try{const v=typeof GM_info==='object'&&GM_info&&GM_info.script&&GM_info.script.version;if(v)return String(v);}catch(_){}return '2.8.1';})();
   const EDITION = 'standalone';
   const RUNTIME_HOST = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
   // Managers without synchronous GM storage (iOS Userscripts, Greasemonkey 4) cannot keep settings; say so instead of a raw ReferenceError.
@@ -22934,7 +22934,7 @@ function createRphUI(AD) {
     lore: { enabled: false, sem: false, max: 4, dens: 'balanced', lastSel: null, auto: { enabled: false, interval: 5, read: 8, pending: 0, last: '' }, packs: [] },
 
     ai: { providerLabel: '', model: '', manual: false, ready: true, job: null },
-    bridge: { activeEngine: 'native', isExternal: false, activeLabel: '크랙 기본 모델', activeDesc: '', subtitle: '', serverStyle: 'direct', busy: false, busyLabel: '', testing: false, engineOptions: [['native', '크랙 기본 모델 (순정)']], quickOptions: [['native', '크랙 기본 모델']], providers: [], customEndpoints: [], params: { maxTokens: 4096, contextTurns: 80, includeRphMemory: true, includeStoryInfo: true, autoLoadMyWork: false, preserveCreatorHud: true, sendTemperature: false, temperature: 0.85 }, tuning: { mode: 'auto', antiSycophancy: true, erpContinuity: true, retryOnFilter: true }, tuningDesc: '', tuningProfiles: [], notes: { topSystem: '', bottomForce: '', prefill: '', roomSheet: '', roomMemo: '', totalChars: 0 }, nativeNote: { enabled: false } },
+    bridge: { activeEngine: 'native', isExternal: false, activeLabel: '크랙 기본 모델', activeDesc: '', subtitle: '', serverStyle: 'direct', busy: false, busyLabel: '', testing: false, engineOptions: [['native', '크랙 기본 모델']], quickOptions: [['native', '크랙 기본 모델']], providers: [], customEndpoints: [], params: { maxTokens: 4096, contextTurns: 80, includeRphMemory: true, includeStoryInfo: true, autoLoadMyWork: false, preserveCreatorHud: true, sendTemperature: false, temperature: 0.85 }, tuning: { mode: 'auto', antiSycophancy: true, erpContinuity: true, retryOnFilter: true }, tuningDesc: '', tuningProfiles: [], notes: { topSystem: '', bottomForce: '', prefill: '', roomSheet: '', roomMemo: '', totalChars: 0 }, nativeNote: { enabled: false } },
     pol: { state: true, threads: true, log: true, lore: true, char: true, extra: true, cog: 'smart' },
     autoChar: false,
     quickCog: [],
@@ -23894,84 +23894,93 @@ function mRelationships() {
     if(first&&innerWidth>768&&!S.dialogs.length&&document.activeElement?.tagName!=='TEXTAREA')root.querySelector('.wt-compose textarea')?.focus({preventScroll:true});
   }
 
-  /* ───────── 11-B. 화면: 채팅 모델 · 서사 튜닝 · 확장 노트 ───────── */
+  /* ───────── 11-B. 화면: 채팅 모델 · 문체 보정 · 추가 노트 ───────── */
   function vBridge(){
     const b=V.bridge||DEF.bridge,sub=['engine','tuning','notes'].includes(S.bridgeSub)?S.bridgeSub:'engine';
-    const subTabs=`<div class="m3-bottomgap" data-key="bridge-subtabs">${tabs([['engine','모델 · API 연결'],['tuning','서사 튜닝'],['notes','확장 노트 · 지침']],sub,'bridgeSub')}</div>`;
+    const subTabs=`<div class="m3-bottomgap" data-key="bridge-subtabs">${tabs([['engine','모델 연결'],['tuning','문체 · 서사 보정'],['notes','추가 노트']],sub,'bridgeSub')}</div>`;
     if(sub==='engine'){
       const engineHelp=helpSections([
-        ['동작 원리','메시지를 보내거나 리롤할 때 크랙 정식 턴(크래커 소모 · RP 도우미 기억/인물 정리 연동)을 그대로 거친 뒤, 서버 메시지 PATCH 검증 경로로 선택한 외부 모델의 답변을 즉시 덮어씁니다.'],
-        ['직접 생성 vs 1차 계승 재집필','직접 생성은 전송과 동시에 외부 모델을 병렬 호출해 속도가 빠릅니다. 1차 계승 재집필은 크랙 순정 1차 답변이 나온 뒤 상황 삽화 URL(![...](https://...)), 페이지 헤더, 숨김 상태 주석을 그대로 물려받아 문체와 감정선만 깊이 있게 다시 집필합니다.'],
-        ['API 키 자동 공유','설정 탭의 [정리해 줄 AI]에 이미 저장된 Gemini · Claude · DeepSeek · OpenAI 키가 있으면 별도 입력 없이 자동으로 공유합니다. 채팅 전용 키를 따로 넣고 싶을 때만 아래 칸에 입력하세요.']]);
-      const styleSeg=`<span class="w-seg" role="radiogroup" aria-label="턴 동기화 방식"><button type="button" role="radio" aria-checked="${b.serverStyle!=='rewrite'}" data-act="bridgeStyle" data-arg="direct">직접 생성</button><button type="button" role="radio" aria-checked="${b.serverStyle==='rewrite'}" data-act="bridgeStyle" data-arg="rewrite">1차 계승 재집필</button></span>`;
+        ['어떻게 동작하나요','메시지를 보내거나 다시 생성할 때 크랙 정식 차례(크래커 사용 · 기억 자동 정리)를 그대로 거친 뒤, 내가 고른 외부 모델의 답변으로 바로 바꿔 넣어요.'],
+        ['바로 생성 · 삽화 유지','바로 생성은 보내는 즉시 외부 모델을 함께 불러 가장 빨라요. 삽화 · 상태창 유지는 크랙 첫 답변이 나온 뒤 그 안의 상황 삽화(![...](https://...)), 날짜 머리줄, 숨김 상태창을 그대로 살려 문장과 감정선만 다시 써요.'],
+        ['API 키 공유','설정 탭의 [정리해 줄 AI]에 저장해 둔 Gemini · Claude · DeepSeek · OpenAI 키가 있으면 따로 넣지 않아도 그대로 함께 써요.']]);
+      const styleSeg=`<span class="w-seg" role="radiogroup" aria-label="답변 방식"><button type="button" role="radio" aria-checked="${b.serverStyle!=='rewrite'}" data-act="bridgeStyle" data-arg="direct">바로 생성</button><button type="button" role="radio" aria-checked="${b.serverStyle==='rewrite'}" data-act="bridgeStyle" data-arg="rewrite">삽화 · 상태창 유지</button></span>`;
       const provRows=(b.providers||[]).map(p=>{
-        const statusTag=p.keyState==='own'?tag('전용 키 저장됨','ok'):p.keyState==='shared'?tag('보조 AI 키 공유 중','ok'):tag('키 미등록','warn');
-        const extras=(p.extras||[]).length?`<div class="m3-row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${p.extras.map(([id,label])=>`<span class="m3-chip known" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px">${esc(label||id)}<button type="button" class="w-link danger" style="padding:0 2px;font-size:11.5px" data-act="bridgeDelModel" data-arg="${esc(p.key+'|'+id)}" title="추가 모델 삭제">×</button></span>`).join('')}</div>`:'';
-        const acts=(p.key==='openrouter'?btn('모델 검색','bridgeOrSearch',{cls:'mini',icon:'search'}):'')+btn('모델 ID 추가','bridgeAddModelOpen',{arg:p.key,cls:'mini',icon:'plus'})+(p.keyState==='own'?btn('전용 키 비우기','bridgeClearKey',{arg:p.key,cls:'quiet mini'}):'');
-        return W_STACK(`${esc(p.name)} ${statusTag}`,esc(p.sub),`<div class="m3-row" style="gap:6px;flex-wrap:wrap">${secretInp('bridge:key.'+p.key,'',p.placeholder).replace('<input ','<input style="width:210px" ')}${acts}</div>`,'bprov-'+p.key,extras);
+        const stCls=p.keyState==='none'?'':'ok',stTxt=p.keyState==='own'?'전용 키':p.keyState==='shared'?'키 공유됨':'키 없음';
+        const acts=`<span class="w-state ${stCls}"><i></i>${stTxt}</span>`+(p.key==='openrouter'?W_BTN('모델 찾기…','bridgeOrSearch'):'')+W_BTN('설정…','bridgeProvOpen',p.key);
+        return W_R(esc(p.name),esc(p.sub),acts,'','bprov-'+p.key);
       }).join('');
-      const epRows=(b.customEndpoints||[]).length?(b.customEndpoints||[]).map(ep=>W_R(esc(ep.label||ep.modelId)+' '+(ep.hasKey?tag('연결됨','ok'):tag('키 없음','warn')),esc(`${ep.modelId} · ${ep.baseUrl}`),btn('편집','bridgeEpOpen',{arg:ep.id,cls:'mini',icon:'edit'})+btn('삭제','bridgeEpDel',{arg:ep.id,cls:'quiet mini',icon:'trash'}),'','bep-'+ep.id)).join(''):W_R('등록된 커스텀 서버 없음','xAI Grok, Groq, Together, 로컬 Ollama 등 OpenAI 호환 서버를 연결할 수 있어요',btn('서버 추가','bridgeEpOpen',{cls:'mini',icon:'plus'}));
+      const epRows=(b.customEndpoints||[]).length
+        ?(b.customEndpoints||[]).map(ep=>W_R(esc(ep.label||ep.modelId),esc(`${ep.modelId} · ${ep.baseUrl}`),`<span class="w-state ${ep.hasKey?'ok':'warn'}"><i></i>${ep.hasKey?'연결됨':'키 없음'}</span>`+W_BTN('편집…','bridgeEpOpen',ep.id),'','bep-'+ep.id)).join('')
+        :W_R('추가한 서버가 없어요','xAI Grok · Groq · 로컬 Ollama 같은 OpenAI 호환 서버를 연결할 수 있어요',W_BTN('서버 추가…','bridgeEpOpen'));
+      const maxTok=Number(b.params.maxTokens)||4096,ctxTurns=Number(b.params.contextTurns)||80;
+      const tokPresets=[[2048,'2천'],[4096,'4천'],[8192,'8천'],[16384,'1.6만']].map(([n,l])=>`<button type="button" class="w-cap-p${maxTok===n?' is-on':''}" data-act="bridgeMaxTok" data-arg="${n}">${l}</button>`).join('');
+      const turnPresets=[40,80,120,200].map(n=>`<button type="button" class="w-cap-p${ctxTurns===n?' is-on':''}" data-act="bridgeTurns" data-arg="${n}">${n}</button>`).join('');
       return subTabs+
-        W_SECH('채팅 응답 모델 '+engineHelp)+
+        W_SECH('답변할 AI '+engineHelp)+
         `<div class="w-grp" data-key="bridge-active">`+
-        W_R('현재 채팅 모델',esc(b.activeDesc),selc('bridge:activeEngine',b.activeEngine,b.engineOptions,'m3-select',' style="max-width:260px" aria-label="현재 채팅 모델"'))+
-        (b.isExternal?W_R('턴 동기화 방식',b.serverStyle==='rewrite'?'크랙 1차 응답의 상황 삽화 · 상태 주석 · 헤더를 계승해 재집필해요':'전송과 동시에 외부 모델을 병렬 호출해 빠르게 교체해요',styleSeg):'')+
-        W_R('연결 확인 · 프롬프트 미리보기',b.busy?esc(b.busyLabel):'조립되는 전체 시스템 프롬프트를 확인하거나 선택한 외부 모델 연결을 시험해요',btn('프롬프트 미리보기','bridgePreview',{cls:'mini',icon:'eye'})+(b.isExternal?(b.busy?btn('생성 취소','bridgeAbort',{cls:'danger mini'}):btn(b.testing?'확인 중…':'연결 테스트','bridgeTest',{cls:'mini',icon:'refresh',dis:b.testing})):''))+
-        `</div>`+W_FOOT('크랙 기본 모델을 고르면 외부 API를 호출하지 않으며, 외부 모델을 고르면 다음 전송·리롤부터 바로 적용됩니다.')+
-        W_SECH('제공자별 API 키 · 모델 추가')+
+        W_R('채팅 모델',esc(b.activeDesc),selc('bridge:activeEngine',b.activeEngine,b.engineOptions,'m3-select',' style="max-width:250px" aria-label="채팅 모델"'))+
+        (b.isExternal?W_R('답변 방식',b.serverStyle==='rewrite'?'크랙 첫 답변의 상황 삽화 · 날짜 머리줄 · 숨김 상태창을 그대로 살려 다시 써요':'보내자마자 외부 모델이 바로 답을 써요 · 가장 빨라요',styleSeg):'')+
+        (b.isExternal?W_R('연결 확인',b.busy?esc(b.busyLabel):'지금 고른 모델이 잘 답하는지 짧게 확인해요',b.busy?btn('그만 기다리기','bridgeAbort',{cls:'danger mini'}):W_BTN(b.testing?'확인 중…':'연결 확인','bridgeTest',null,b.testing)):'')+
+        `<button type="button" class="w-row w-rowbtn" data-act="bridgePreview">${W_RM('보내는 지침 미리보기','AI가 실제로 받는 지침과 기억을 그대로 확인해요')}${W_CHEV}</button>`+
+        `</div>`+W_FOOT('크랙 기본 모델을 고르면 외부 API를 쓰지 않아요. 다른 모델을 고르면 다음 답변부터 바로 바뀌어요.')+
+        W_SECH('API 서비스')+
         `<div class="w-grp" data-key="bridge-providers">${provRows}</div>`+
-        W_FOOT('API 키는 이 브라우저(Tampermonkey 저장소)에만 보관하며 백업 파일에 포함하지 않습니다.')+
-        W_SECH('커스텀 OpenAI 호환 서버',btn('서버 추가','bridgeEpOpen',{cls:'mini',icon:'plus'}))+
+        W_FOOT('설정 탭의 [정리해 줄 AI]에 저장된 키가 있으면 자동으로 함께 써요. API 키는 이 브라우저에만 보관되고 백업 파일에는 들어가지 않아요.')+
+        W_SECH('직접 추가한 서버',(b.customEndpoints||[]).length?W_BTN('서버 추가…','bridgeEpOpen'):'')+
         `<div class="w-grp" data-key="bridge-custom-eps">${epRows}</div>`+
-        W_SECH('생성 · 컨텍스트 세부 설정')+
+        W_SECH('답변 분량 · 참고 범위')+
         `<div class="w-grp" data-key="bridge-params">`+
-        W_R('최대 출력 토큰','외부 모델이 한 턴에 생성할 최대 토큰 수 · 512~16,384',`<input type="number" class="w-cap-in" data-bind="bridge:maxTokens" value="${Number(b.params.maxTokens)||4096}" min="512" max="16384" step="256" style="width:84px" aria-label="최대 출력 토큰"><span class="w-unit">토큰</span>`)+
-        W_R('과거 대화 전송 범위','외부 모델에 함께 보낼 최근 메시지 수 · 10~300',`<input type="number" class="w-cap-in" data-bind="bridge:contextTurns" value="${Number(b.params.contextTurns)||80}" min="10" max="300" step="10" style="width:76px" aria-label="과거 대화 전송 범위"><span class="w-unit">개</span>`)+
-        W_TG('RP 도우미 기억 · 자료집 직접 전달','bridge:includeRphMemory',b.params.includeRphMemory,'현재 방의 기억 · 인지 · 관계 · 호칭 · 활성 자료집을 글자 수 제한 없이 외부 모델 시스템 프롬프트에 직접 넣어요')+
-        W_TG('작품 공개 소개 · 시작 정보 포함','bridge:includeStoryInfo',b.params.includeStoryInfo,'크랙 작품 소개문 · 플레이 가이드 · 대화 프로필(페르소나) 정보를 함께 전달해요')+
-        W_TG('내 작품 원본 설정 자동 연동','bridge:autoLoadMyWork',b.params.autoLoadMyWork,'본인이 제작한 작품일 때 비공개 스토리 설정과 활성 키워드북을 자동으로 불러와요')+
-        W_TG('직접 생성 시 1차 상태 주석 보존','bridge:preserveCreatorHud',b.params.preserveCreatorHud,'직접 생성 모드에서도 크랙 1차 응답에 숨김 상태 주석([//]: #)이 있으면 답변 끝에 보존해요')+
-        W_TG('Temperature 수동 지정','bridge:sendTemperature',b.params.sendTemperature,'끄면 모델별 권장 기본값을 사용해요 (Claude 최신 모델 호환 권장)')+
-        (b.params.sendTemperature?W_R('Temperature 값','0.0 ~ 2.0 · 일반 서사 RP 권장 0.8 ~ 0.95',`<input type="number" class="w-cap-in" data-bind="bridge:temperature" value="${Number(b.params.temperature)??0.85}" min="0" max="2" step="0.05" style="width:76px" aria-label="Temperature">`):'')+
+        `<div class="w-row w-stack" data-key="bridge-maxtok">${W_RM('최대 답변 길이','한 번에 쓸 최대 분량 · 512~16,384토큰')}<div class="w-acts w-cap-bar"><span class="w-cap-ps">${tokPresets}</span><input type="number" class="w-cap-in" data-bind="bridge:maxTokens" value="${maxTok}" min="512" max="16384" step="256" aria-label="최대 답변 길이"><span class="w-unit">토큰</span></div></div>`+
+        `<div class="w-row w-stack" data-key="bridge-turns">${W_RM('읽을 지난 대화','외부 모델에게 함께 보여 줄 최근 메시지 수 · 10~300개')}<div class="w-acts w-cap-bar"><span class="w-cap-ps">${turnPresets}</span><input type="number" class="w-cap-in" data-bind="bridge:contextTurns" value="${ctxTurns}" min="10" max="300" step="10" aria-label="읽을 지난 대화"><span class="w-unit">개</span></div></div>`+
+        W_TG('RP 도우미 기억 함께 보내기','bridge:includeRphMemory',b.params.includeRphMemory,'이 방의 기억 · 인물 · 관계 · 호칭 · 자료집을 글자 수 제한 없이 함께 보내요')+
+        W_TG('작품 소개 · 내 프로필 포함','bridge:includeStoryInfo',b.params.includeStoryInfo,'작품 소개글 · 플레이 가이드 · 내 대화 프로필을 함께 보내요')+
+        W_TG('내 작품이면 비공개 설정도 불러오기','bridge:autoLoadMyWork',b.params.autoLoadMyWork,'내가 만든 작품일 때 스토리 설정과 켜진 키워드북을 알아서 가져와요')+
+        W_TG('숨김 상태 주석 살리기','bridge:preserveCreatorHud',b.params.preserveCreatorHud,'바로 생성할 때도 크랙 답변 끝의 숨김 상태 기록([//]: #)을 남겨 둬요')+
+        W_TG('창의성(Temperature) 직접 정하기','bridge:sendTemperature',b.params.sendTemperature,'끄면 모델마다 가장 자연스러운 기본값으로 보내요')+
+        (b.params.sendTemperature?W_R('창의성 수치','0.0 ~ 2.0 · 보통 0.8 ~ 0.95가 자연스러워요',`<input type="number" class="w-cap-in" data-bind="bridge:temperature" value="${Number(b.params.temperature)??0.85}" min="0" max="2" step="0.05" style="width:76px" aria-label="창의성 수치">`):'')+
         `</div>`;
     }
     if(sub==='tuning'){
       const tuneHelp=helpSections([
-        ['모델별 고질병 맞춤 보정','카본/Gemini의 건조한 문체와 과추론을 한국어 웹소설 호흡으로 보정하고, Claude의 연애 성사 후 무조건 숭배화·갈등 조기 봉합을 억제하며, DeepSeek의 번역투·급발진과 GPT의 문단 끝 총평 요약병을 각각 교정합니다.'],
-        ['후회물 · 갈등 텐션','유저가 거절하거나 이별을 고했을 때 수동적으로 물러나 서사가 끊기지 않도록 캐릭터 고유의 자존심·미련·논리로 부딪히게 합니다.'],
-        ['씬 전후 서사 연속성','성적·관능 장면을 별도 단문 루프로 단절시키지 않고 인물 감정선의 연장으로 묘사하며, 장면 종료 후에도 이전 서사와 미해결 갈등을 이어 갑니다.']]);
-      const profRows=(b.tuningProfiles||[]).map(p=>W_R(`${esc(p.label)} ${p.active?tag('현재 적용','ok'):''} ${p.customized?tag('커스텀 수정됨','warn'):''}`,esc(p.desc),btn('지침 보기 · 편집','bridgeTuningOpen',{arg:p.id,cls:'mini',icon:'doc'}),'','btune-'+p.id)).join('');
+        ['모델마다 다른 버릇을 잡아 줘요','카본 · Gemini의 건조한 서술과 혼자 앞지르는 버릇을 한국어 웹소설 호흡으로 다듬고, Claude가 사귄 뒤 무조건 다정해지거나 갈등을 빨리 덮으려는 버릇, DeepSeek의 번역투, GPT의 마지막 줄 요약 버릇을 각각 바로잡아요.'],
+        ['갈등 · 후회물 긴장감','거절하거나 이별을 말했을 때 쉽게 물러나 이야기가 끊기지 않도록, 캐릭터다운 자존심과 미련으로 부딪히게 해요.'],
+        ['장면 뒤에도 이어지는 이야기','친밀한 장면을 에둘러 생략하지 않고 감정선 위에서 묘사하며, 장면이 끝난 뒤에도 앞선 갈등과 분위기를 자연스럽게 이어 가요.']]);
+      const profRows=(b.tuningProfiles||[]).map(p=>{
+        const status=p.active?`<span class="w-state ok"><i></i>적용 중</span>`:p.customized?`<span class="w-val">직접 고침</span>`:'';
+        return W_R(esc(p.label),esc(p.desc),status+W_BTN('편집…','bridgeTuningOpen',p.id),'','btune-'+p.id);
+      }).join('');
       return subTabs+
-        W_SECH('모델별 자동 서사 튜닝 '+tuneHelp)+
+        W_SECH('문체 · 서사 보정 '+tuneHelp)+
         `<div class="w-grp" data-key="bridge-tuning-main">`+
-        W_R('튜닝 모드',esc(b.tuningDesc),selc('bridge:tuningMode',b.tuning.mode,[['auto','모델별 자동 맞춤 (권장)'],['gemini','카본 · Gemini 프로필 고정'],['claude','Claude 비숭배 프로필 고정'],['deepseek','DeepSeek 문체 프로필 고정'],['gpt','OpenAI GPT 요약병 차단 고정'],['generic','범용 성인 서사 프로필 고정'],['off','서사 튜닝 끔 (순정)']],'m3-select',' style="max-width:230px"'))+
-        W_TG('비숭배 · 갈등 및 후회물 텐션 유지','bridge:antiSycophancy',b.tuning.antiSycophancy,'사귄 뒤 무조건 다정한 숭배자로 평면화되거나 이별 통보에 쉽게 물러나 서사가 죽는 현상을 막아요','',b.tuning.mode==='off')+
-        W_TG('관능 직설 묘사 · 씬 전후 서사 연속성','bridge:erpContinuity',b.tuning.erpContinuity,'성적·친밀 장면을 회피 없이 직설적으로 묘사하고 장면 이후에도 서사 밀도와 감정선을 유지해요','',b.tuning.mode==='off')+
-        W_TG('빈 응답 · 간헐적 필터 시 자동 1회 리샘플링','bridge:retryOnFilter',b.tuning.retryOnFilter,'극단적 갈등 장면 등에서 확률적 빈 응답이 반환되면 샘플링 경로를 바꿔 즉시 1회 다시 생성해요')+
+        W_R('보정 방식',esc(b.tuningDesc),selc('bridge:tuningMode',b.tuning.mode,[['auto','모델에 맞춰 자동'],['gemini','카본 · Gemini 맞춤'],['claude','Claude 맞춤'],['deepseek','DeepSeek 맞춤'],['gpt','OpenAI GPT 맞춤'],['generic','범용 서사 맞춤'],['off','쓰지 않음']],'m3-select',' style="max-width:190px" aria-label="보정 방식"'))+
+        W_TG('사귄 뒤 숭배 · 성급한 화해 막기','bridge:antiSycophancy',b.tuning.antiSycophancy,'호감이 깊어져도 캐릭터의 자존심과 결함을 지키고, 이별이나 갈등에서 쉽게 물러나지 않아요','',b.tuning.mode==='off')+
+        W_TG('수위 장면 직설 묘사 · 서사 잇기','bridge:erpContinuity',b.tuning.erpContinuity,'친밀한 장면을 에둘러 생략하지 않고, 장면이 끝난 뒤에도 앞선 감정선과 이야기를 이어 가요','',b.tuning.mode==='off')+
+        W_TG('빈 답변이 오면 한 번 더 받기','bridge:retryOnFilter',b.tuning.retryOnFilter,'간헐적인 필터 등으로 빈 답이 돌아오면 결을 살짝 바꿔 알아서 한 번 더 요청해요')+
         `</div>`+
-        W_SECH('계열별 서사 튜닝 프로필 원문 · 커스텀 편집')+
+        W_SECH('모델별 보정 지침')+
         `<div class="w-grp" data-key="bridge-tuning-profiles">${profRows}</div>`+
-        W_FOOT('모든 프로필은 {{user}}(내 페르소나 이름)와 {{char}}(작품·캐릭터 이름) 치환을 지원하며 언제든 기본값으로 되돌릴 수 있습니다.');
+        W_FOOT('지침 안의 {{user}}는 내 이름으로, {{char}}는 상대 캐릭터 이름으로 알아서 바뀌며 언제든 기본값으로 되돌릴 수 있어요.');
     }
     const n=b.notes||{};
     return subTabs+
-      W_SECH('이 채팅방 전용 확장 시트 · 진행 메모',`<span class="w-sub">${esc(V.room.name)} · 글자 수 제한 없음</span>`)+
+      W_SECH('이 방만 쓰는 노트',`<span class="w-sub">${esc(V.room.name)} · 글자 수 제한 없음</span>`)+
       `<div class="w-grp" data-key="bridge-room-notes">`+
-      W_STACK('이 방 전용 캐릭터 · 세계관 시트','이 채팅방에서만 시스템 프롬프트에 추가할 비공개 설정 · 페르소나 관계 ({{user}}, {{char}} 사용 가능)',`<span class="w-sub">${fmt((n.roomSheet||'').length)}자</span>`,'bnote-sheet',ta('bridge:roomSheet',n.roomSheet||'','이 방에만 적용할 세부 세계관, 등장인물 비공개 설정, 관계 전사 등을 자유롭게 적어 주세요.','112'))+
-      W_STACK('현재 장면 · 진행 방향 메모','이번 에피소드의 분위기, 감정 온도, 당장 지켜야 할 전개 지시',`<span class="w-sub">${fmt((n.roomMemo||'').length)}자</span>`,'bnote-memo',ta('bridge:roomMemo',n.roomMemo||'','예: 아직 화해하지 않은 냉전 상태 유지, 내일 아침 성당 일정 전까지 의심을 거두지 말 것','84'))+
+      W_STACK('이 방의 설정 · 배경','이 채팅방에서만 덧붙일 세계관 · 인물 비공개 설정 ({{user}}, {{char}} 사용 가능)',`<span class="w-sub">${fmt((n.roomSheet||'').length)}자</span>`,'bnote-sheet',ta('bridge:roomSheet',n.roomSheet||'','이 방에만 적용할 세부 설정이나 관계 배경을 자유롭게 적어 보세요.','108'))+
+      W_STACK('지금 장면 메모','이번 장면의 분위기, 감정 온도, 당장 지켜야 할 진행 방향',`<span class="w-sub">${fmt((n.roomMemo||'').length)}자</span>`,'bnote-memo',ta('bridge:roomMemo',n.roomMemo||'','예: 아직 화해하지 않은 냉전 상태 유지, 내일 아침 일정 전까지 의심을 거두지 말 것','82'))+
       `</div>`+
-      W_SECH('모든 방 공통 확장 유저노트 · Post-History 강제 지침',`<span class="w-sub">합계 ${fmt(n.totalChars||0)}자 · 무제한</span>`)+
+      W_SECH('모든 방 공통 노트',`<span class="w-sub">${n.totalChars?'합계 '+fmt(n.totalChars)+'자':'적는 대로 바로 저장'}</span>`)+
       `<div class="w-grp" data-key="bridge-global-notes">`+
-      W_STACK('상단 고정 유저노트 (System Top)','모든 채팅방의 시스템 프롬프트 상단에 항상 포함되는 기본 서술·해석 규칙',`<span class="w-sub">${fmt((n.topSystem||'').length)}자</span>`,'bnote-top',ta('bridge:topSystem',n.topSystem||'','모든 방에 공통으로 넣을 문체 선호, 서술 시점, 캐릭터 해석 원칙 등을 적어 주세요.','108'))+
-      W_STACK('최하단 강제 지침 (Post-History)','대화 내역 맨 끝(유저 입력 직후)에 결합되어 지시 이행률이 가장 높은 자리예요',`<span class="w-sub">${fmt((n.bottomForce||'').length)}자</span>`,'bnote-bottom',ta('bridge:bottomForce',n.bottomForce||'','분량, 대사/지문 표기, 사칭 금지, 수위·묘사 밀도 등 매 턴 반드시 지켜야 할 최우선 지침을 적어 주세요.','100'))+
-      W_STACK('응답 시작 프리필 (선택)','Claude · OpenAI 호환 모델에서 AI 첫 글자를 지정된 문자열로 시작하게 유도해요','','bnote-prefill',inp('bridge:prefill',n.prefill||'','예: * 또는 p. (비워 두면 사용 안 함)','text',' style="width:100%"'))+
+      W_STACK('기본 규칙 (맨 위)','모든 방의 지침 맨 위에 항상 들어가는 서술 · 캐해석 원칙',`<span class="w-sub">${fmt((n.topSystem||'').length)}자</span>`,'bnote-top',ta('bridge:topSystem',n.topSystem||'','선호하는 문체, 서술 시점, 공통 해석 규칙을 적어 두세요.','104'))+
+      W_STACK('꼭 지킬 지침 (맨 끝)','대화 내역 맨 끝에 한 번 더 붙여서 AI가 가장 잘 지키는 자리예요',`<span class="w-sub">${fmt((n.bottomForce||'').length)}자</span>`,'bnote-bottom',ta('bridge:bottomForce',n.bottomForce||'','분량, 대사 · 지문 표기법, 내 캐릭터 대사 대신 쓰기 금지 등 꼭 지킬 규칙을 적어 두세요.','96'))+
+      W_STACK('답변 첫머리 고정 (선택)','Claude · OpenAI 호환 모델에서 답변의 첫 글자를 정해 둔 모양으로 시작하게 해요','','bnote-prefill',inp('bridge:prefill',n.prefill||'','비워 두면 쓰지 않아요 · 예: * 또는 p.','text',' style="width:100%"'))+
       `</div>`+
-      W_SECH('순정 모델 동기화 · 노트 백업')+
+      W_SECH('보조 설정 · 백업')+
       `<div class="w-grp" data-key="bridge-note-tools">`+
-      W_TG('크랙 기본 모델 사용 시 공식 유저노트(2,000자)에 자동 반영','bridge:nativeNoteSync',b.nativeNote?.enabled,'채팅 모델이 [크랙 기본 모델]일 때 전송 직전 확장 노트를 2,000자 한도로 압축해 크랙 유저노트에 반영해요 (기본 꺼짐 · 기존 수동 유저노트 보호)')+
-      W_R('확장 노트 · 튜닝 설정 백업','작성한 확장 노트와 커스텀 튜닝·서버 목록을 JSON으로 내보내거나 가져와요 (단독 크랙 브릿지 백업 파일 호환)',btn('JSON 내보내기','bridgeExport',{cls:'mini',icon:'down'})+btn('JSON 가져오기','bridgeImport',{cls:'mini',icon:'up'}))+
+      W_TG('크랙 기본 모델에서도 유저노트에 반영','bridge:nativeNoteSync',b.nativeNote?.enabled,'크랙 기본 모델을 쓸 때도 전송 직전 추가 노트를 2,000자 안에 맞춰 공식 유저노트에 넣어 줘요 (기본 꺼짐 · 직접 쓴 유저노트 보호)')+
+      W_R('추가 노트 · 보정 백업','적어 둔 노트와 직접 고친 보정 지침을 파일로 받아 두거나 불러와요',W_BTN('백업 저장','bridgeExport')+W_BTN('백업 복원','bridgeImport'))+
+      `<button type="button" class="w-row w-rowbtn" data-act="bridgePreview">${W_RM('보내는 지침 미리보기','노트와 기억이 합쳐진 실제 프롬프트 전문을 확인해요')}${W_CHEV}</button>`+
       `</div>`+
-      W_FOOT('키워드 · 장면 트리거형 설정 카드는 왼쪽 메뉴의 [자료집] 탭에서 관리하면 외부 채팅 모델에도 글자 수 제한 없이 함께 전달됩니다.');
+      W_FOOT('단어나 장면에 따라 켜지는 설정 카드는 왼쪽 [자료집] 탭에 넣어 두면 외부 모델에도 글자 수 제한 없이 함께 들어가요.');
   }
 
   /* ───────── 12. 화면: 설정 ───────── */
@@ -25150,22 +25159,34 @@ nativeBundle(d) {
     },
     /* 내장: 숨김 관계 — 부모 eFact의 draft.con을 고친다 (어댑터 불필요) */
     eCon(d) { const x = d.draft, opts = V.cog.actors.map(a => [a.id, a.name]); return sheet(d, { title: '숨김 관계', desc: '누가 누구에게 무엇을 숨기는지', body: `<div class="m3-grid2">${field('숨기는 사람', selc(D(d, 'h'), x.h, opts))}${field('모르게 할 사람', selc(D(d, 't'), x.t, opts))}</div>${field('숨기는 범위', inp(D(d, 'scope'), x.scope || '', '예: 묻기 전에는 말하지 않음'))}${field('대신 보여주는 모습 · 선택', inp(D(d, 'pub'), x.pub || ''))}`, foot: `${SP}${closeBtn(d, '취소')}${saveBtn(d, '확인')}` }); },
-    bridgeAddModel(d) {
-      const x = d.draft;
-      return sheet(d, { title: esc(d.provName) + ' 모델 ID 추가', desc: '공식 API 모델 식별자(ID)를 직접 등록합니다', body: `${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', d.placeholder || '예: gemini-4-carbon', 'text', NO_FILL + ' data-autofocus'))}${field('표시 이름 · 선택', inp(D(d, 'label'), x.label || '', '비워 두면 모델 ID로 표시'))}`, foot: `${SP}${closeBtn(d, '취소')}${btn('추가', 'bridgeAddModelSave', { arg: d.id, cls: 'primary' })}` });
+    bridgeProv(d) {
+      const x = d.draft, pInfo = (V.bridge?.providers || []).find(p => p.key === d.prov) || d;
+      const extras = pInfo.extras || [];
+      const stCls = x.test === 'ok' ? 'm3-ok' : x.test === 'busy' ? 'm3-busy' : x.test === 'err' ? 'm3-err' : pInfo.keyState !== 'none' ? 'm3-ok' : '';
+      const stMsg = x.test === 'busy' ? `연결 확인 중${dots}` : x.test === 'ok' ? esc(x.testMsg || '연결 성공 · 저장을 누르면 유지돼요') : x.test === 'err' ? esc(x.testMsg || '연결하지 못했어요') : pInfo.keyState === 'own' ? '채팅 모델 전용 키가 저장돼 있어요' : pInfo.keyState === 'shared' ? '설정 탭 [정리해 줄 AI]에 저장된 키를 함께 쓰고 있어요' : 'API 키를 입력해 주세요. 이 브라우저에만 보관되고 백업에는 들어가지 않아요.';
+      return sheet(d, {
+        title: esc(d.provName) + ' 설정',
+        desc: d.canShare ? '전용 키를 비워 두면 [정리해 줄 AI]에 저장된 키를 그대로 함께 써요' : '이 서비스에서 발급받은 API 키와 추가 모델을 관리해요',
+        body: `<section class="m3-grp"><div class="m3-gt">${ic('key')}API 키</div>${field('채팅 전용 키', secretInp(D(d, 'apiKey'), x.apiKey || '', pInfo.keyState === 'own' ? '저장됨 · 새 키를 넣으면 바뀌어요' : d.placeholder), '바꾸지 않으려면 비워 두세요.')}</section>` +
+          `<section class="m3-grp"><div class="m3-gt">${ic('spark')}모델 직접 추가 (선택)</div><div class="m3-grid2">${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', '예: ' + (d.sampleModel || ''), 'text', NO_FILL))}${field('표시 이름', inp(D(d, 'label'), x.label || '', '비워 두면 모델 ID로 표시'))}</div>` +
+          (extras.length ? `<div class="m3-row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${extras.map(([id, label]) => `<span class="m3-chip known" style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px">${esc(label || id)}<button type="button" class="w-link danger" style="padding:0 2px;font-size:12px" data-act="bridgeDelModel" data-arg="${esc(d.prov + '|' + id)}" title="목록에서 지우기">지우기</button></span>`).join('')}</div>` : '') +
+          `</section>` +
+          `<div class="m3-status ${stCls}" aria-live="polite">${ic(stCls === 'm3-ok' ? 'check' : 'info')}<span>${stMsg}</span></div>`,
+        foot: `${pInfo.keyState === 'own' ? btn('전용 키 지우기', 'bridgeProvClear', { arg: d.id, cls: 'danger mini' }) : ''}${d.prov === 'openrouter' ? btn('모델 찾기…', 'bridgeOrSearch', { cls: 'mini' }) : ''}${SP}${closeBtn(d, '취소')}${btn('연결 확인', 'bridgeProvTest', { arg: d.id, dis: x.test === 'busy' })}${btn('저장', 'bridgeProvSave', { arg: d.id, cls: 'primary' })}`,
+      });
     },
     bridgeCustomEp(d) {
       const x = d.draft;
-      return sheet(d, { title: d.isNew ? '커스텀 OpenAI 호환 서버 추가' : '커스텀 서버 편집', desc: 'xAI Grok · Groq · Together · 로컬 Ollama · 프록시 서버', body: `${field('표시 이름', inp(D(d, 'label'), x.label || '', '예: Grok 3 / 로컬 Ollama', 'text', ' data-autofocus'))}${field('Base URL', inp(D(d, 'baseUrl'), x.baseUrl || '', '예: https://api.x.ai/v1', 'text', NO_FILL + ' inputmode="url"'), '/chat/completions 앞까지의 기본 주소(또는 전체 엔드포인트 주소)를 입력합니다.')}${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', '예: grok-3-latest', 'text', NO_FILL))}${field('API Key', secretInp(D(d, 'apiKey'), x.apiKey || '', d.hasSavedKey ? '저장됨 · 새 키를 입력하면 교체 (로컬 서버는 local 입력 가능)' : 'Bearer API 키 입력'))}`, foot: `${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeEpSave', { arg: d.id, cls: 'primary' })}` });
+      return sheet(d, { title: d.isNew ? '호환 서버 추가' : '호환 서버 편집', desc: 'xAI Grok · Groq · Together · 로컬 Ollama 등 OpenAI 규격 서버', body: `${field('표시 이름', inp(D(d, 'label'), x.label || '', '예: Grok 3 / 로컬 Ollama', 'text', ' data-autofocus'))}${field('서버 주소', inp(D(d, 'baseUrl'), x.baseUrl || '', '예: https://api.x.ai/v1', 'text', NO_FILL + ' inputmode="url"'), '/chat/completions 앞까지의 기본 주소를 적어요.')}${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', '예: grok-3-latest', 'text', NO_FILL))}${field('API 키', secretInp(D(d, 'apiKey'), x.apiKey || '', d.hasSavedKey ? '저장됨 · 새 키를 넣으면 바뀌어요' : 'API 키 입력 (열린 로컬 서버는 local)'))}`, foot: `${!d.isNew ? btn('서버 삭제', 'bridgeEpDel', { arg: d.epId, cls: 'danger mini' }) : ''}${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeEpSave', { arg: d.id, cls: 'primary' })}` });
     },
     bridgeOrModels(d) {
       const q = String(d.draft.query || '').trim().toLowerCase();
       const rows = (d.models || []).filter(m => !q || (m.id + ' ' + m.name).toLowerCase().includes(q)).slice(0, 80);
-      return sheet(d, { title: 'OpenRouter 실시간 모델 검색', desc: d.loading ? '모델 목록을 불러오는 중…' : `전체 ${(d.models || []).length}개 모델 중 상위 ${rows.length}개 표시`, wide: true, body: `${d.error ? `<div class="m3-status m3-err m3-bottomgap">${ic('alert')}<span>${esc(d.error)}</span></div>` : ''}${field('모델 이름 · ID 검색', inp(D(d, 'query'), d.draft.query || '', '예: claude, gemini, deepseek, grok,airoboros', 'search', ' data-autofocus'))}<div class="w-grp" style="max-height:360px;overflow:auto">${d.loading ? `<div class="w-row">${W_RM('OpenRouter 서버에서 목록을 받아오고 있어요…')}</div>` : rows.length ? rows.map(m => W_R(esc(m.name || m.id), esc(`${m.id}${m.ctx ? ' · 컨텍스트 ' + fmt(m.ctx) : ''}`), btn(m.added ? '선택' : '추가 · 선택', 'bridgeOrPick', { arg: d.id + '|' + m.id, cls: 'mini' }))).join('') : `<div class="w-row">${W_RM('일치하는 모델이 없습니다.')}</div>`}</div>`, foot: `${SP}${closeBtn(d, '닫기')}` });
+      return sheet(d, { title: 'OpenRouter 모델 찾기', desc: d.loading ? '목록을 불러오는 중이에요…' : `전체 ${fmt((d.models || []).length)}개 가운데 ${fmt(rows.length)}개 표시`, wide: true, body: `${d.error ? `<div class="m3-status m3-err m3-bottomgap">${ic('alert')}<span>${esc(d.error)}</span></div>` : ''}<div class="m3-searchbox m3-bottomgap">${ic('search')}<input data-bind="${D(d, 'query')}" value="${esc(d.draft.query || '')}" placeholder="모델 이름이나 ID 검색 · 예: claude, gemini, deepseek, grok" data-autofocus aria-label="모델 검색"></div><div class="w-grp" style="max-height:360px;overflow:auto">${d.loading ? `<div class="w-row">${W_RM('OpenRouter에서 모델 목록을 받아오고 있어요…')}</div>` : rows.length ? rows.map(m => W_R(esc(m.name || m.id), esc(`${m.id}${m.ctx ? ' · 최대 ' + fmt(m.ctx) + '토큰' : ''}`), W_BTN(m.added ? '선택' : '추가 · 선택', 'bridgeOrPick', d.id + '|' + m.id))).join('') : `<div class="w-row">${W_RM('일치하는 모델이 없어요.')}</div>`}</div>`, foot: `<span class="m3-muted">${q ? `검색 결과 ${fmt(rows.length)}개` : '고르면 채팅 모델 목록에 바로 들어와요'}</span>${SP}${closeBtn(d, '닫기')}` });
     },
     bridgeTuningEdit(d) {
       const x = d.draft;
-      return sheet(d, { title: esc(d.title) + ' 편집', desc: '{{user}}(내 이름) · {{char}}(상대 캐릭터/작품 이름) 자동 치환 지원', wide: true, body: `${field('상단 시스템 서사 튜닝 지침 (System Top)', ta(D(d, 'top'), x.top || '', '', '180'))}${field('최하단 턴 마감 · 제동 앵커 (Post-History)', ta(D(d, 'bottom'), x.bottom || '', '', '100'))}`, foot: `${btn('기본값 복원', 'bridgeTuningDefault', { arg: d.id, cls: 'quiet mini', icon: 'refresh' })}${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeTuningSave', { arg: d.id, cls: 'primary' })}` });
+      return sheet(d, { title: esc(d.title) + ' 지침 편집', desc: '{{user}}는 내 이름으로, {{char}}는 상대 캐릭터 이름으로 알아서 바뀌어요', wide: true, body: `${field('맨 위 서사 · 캐해석 지침', ta(D(d, 'top'), x.top || '', '', '180'))}${field('맨 끝 마감 지침', ta(D(d, 'bottom'), x.bottom || '', '', '100'))}`, foot: `${btn('기본값으로 되돌리기', 'bridgeTuningDefault', { arg: d.id, cls: 'quiet mini' })}${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeTuningSave', { arg: d.id, cls: 'primary' })}` });
     }
   };
   const vDialog = d => { try { return (DLG[d.type] || (() => ''))(d); } catch (e) { console.error('[RUI] 시트 오류', d.type, e); return ''; } };
@@ -25201,7 +25222,7 @@ nativeBundle(d) {
       ${has('lore') ? tab(S.tab === 'lore', 'nav', 'lore', 'archive', '자료집', cnt.lore) : ''}
       ${tab(S.tab === 'cognition', 'nav', 'cognition', 'people', '인물 · 관계', cnt.people)}
       ${tab(thr, 'navMem', 'threads', 'flag', '떡밥 · 약속', cnt.threads)}
-      <div class="w-label">모델 · 도움</div>
+      <div class="w-label">채팅 · 도움</div>
       ${tab(S.tab === 'bridge', 'nav', 'bridge', 'bridge', '채팅 모델', '', bridgeDot)}
       ${tab(S.tab === 'talk', 'nav', 'talk', 'chat', 'RP 상담')}
       <div class="w-label">관리</div>
@@ -25211,8 +25232,8 @@ nativeBundle(d) {
       ${tab(S.tab === 'settings', 'nav', 'settings', 'sliders', '설정')}
       <div class="w-ver">크랙 RP 도우미 ${esc(V.version || '')}${sv.saving ? ' · 저장 중…' : sv.at ? ' · 저장됨 ' + esc(sv.at) : ''}</div>
     </nav>`;
-    const titles = { bridge: '채팅 모델 · 서사 튜닝', talk: 'RP 상담', check: 'AI에게 보내는 기억', memory: thr ? '떡밥 · 약속' : '기억', lore: '자료집', cognition: '인물 · 관계', tools: '자료 관리', settings: '설정', guide: '사용법' };
-    const subs = { bridge: esc(V.bridge?.subtitle || '외부 채팅 모델 · 모델별 자동 서사 튜닝 · 무제한 확장 노트'), talk: esc(RphTalk.subtitle(state.currentRoom)), check: (V.room.story && V.room.story !== V.room.name ? esc(V.room.story) + ' · ' : '') + (V.inj.armed ? fmt((Number(V.inj.total) || 0) + (Number(V.inj.overflow?.chars) || 0)) + '자 보내는 중' : '보내기 꺼짐'), memory: thr ? '아직 안 끝난 약속 · 비밀 · 떡밥' : '지금 상황 · 지난 사건 · 연표 · 진행 규칙', lore: '물건 · 장소 · 기억할 대사', cognition: rv ? '확인할 것 ' + rv + '개' : '관계 · 호칭 · 아는 것', tools: '백업 · 다시 만들기 · 기록', settings: '모든 방 공통', guide: '처음 쓰는 사람도 따라 할 수 있게 한 단계씩' };
+    const titles = { bridge: '채팅 모델', talk: 'RP 상담', check: 'AI에게 보내는 기억', memory: thr ? '떡밥 · 약속' : '기억', lore: '자료집', cognition: '인물 · 관계', tools: '자료 관리', settings: '설정', guide: '사용법' };
+    const subs = { bridge: esc(V.bridge?.subtitle || '크랙 기본 모델 · 다른 AI로 바꾸거나 문체와 추가 노트를 설정해요'), talk: esc(RphTalk.subtitle(state.currentRoom)), check: (V.room.story && V.room.story !== V.room.name ? esc(V.room.story) + ' · ' : '') + (V.inj.armed ? fmt((Number(V.inj.total) || 0) + (Number(V.inj.overflow?.chars) || 0)) + '자 보내는 중' : '보내기 꺼짐'), memory: thr ? '아직 안 끝난 약속 · 비밀 · 떡밥' : '지금 상황 · 지난 사건 · 연표 · 진행 규칙', lore: '물건 · 장소 · 기억할 대사', cognition: rv ? '확인할 것 ' + rv + '개' : '관계 · 호칭 · 아는 것', tools: '백업 · 다시 만들기 · 기록', settings: '모든 방 공통', guide: '처음 쓰는 사람도 따라 할 수 있게 한 단계씩' };
     const runMenu = S.macRun && S.tab === 'check' ? `<div class="w-menu" role="menu" data-key="runmenu"><button type="button" role="menuitem" data-act="macRunPick" data-arg="unifiedAll">기억이랑 인물 함께 정리</button><button type="button" role="menuitem" data-act="macRunPick" data-arg="unifiedMemory">기억만 정리</button><button type="button" role="menuitem" data-act="macRunPick" data-arg="cogRe">인물만 정리</button></div>` : '';
     const top = `<header class="w-tb ${S.dragging ? 'dragging' : ''}" data-drag>
       <div class="w-tbl"><h1 class="w-title">${titles[S.tab] || ''}</h1><span class="w-subtitle">${subs[S.tab] || ''}</span></div>
@@ -25241,8 +25262,8 @@ nativeBundle(d) {
     const alertRow=stopErr||ringRow?`<div class="wq-alert" data-key="q-alert">${ic('alert')}<span class="m3-t"><b>${stopErr?'자동 정리가 멈췄어요':'뒤에서 문제가 있었어요'}</b><small>${esc((stopErr||RLOG.short(ringRow)||'').slice(0,140))}</small></span><span class="wq-alert-acts">${ringRow?btn('자세히','errorDetail',{arg:ringRow.id,cls:'mini'}):''}${!stopErr&&ringRow?btn('확인','ringSeen',{cls:'mini'}):''}</span></div>`:'';
     const subOn=overflowCarrierEnabled(),mCap=customMainMaxChars(),b=V.bridge||DEF.bridge;
     const ctrlBar=`<div class="wq-ctrl" data-key="q-ctrl"><label class="wq-subchk"><input type="checkbox" data-bind="overflow.on"${subOn?' checked':''}><span>서브 주입</span></label><span class="wq-capgrp" title="메인 주입 분량 상한"><small>상한</small>${[10000,20000,30000,50000].map(n=>`<button type="button" class="w-cap-p${mCap===n?' is-on':''}" data-act="setMainBudget" data-arg="${n}">${n/10000}만</button>`).join('')}</span></div>`+
-      `<div class="wq-ctrl" data-key="q-bridge"><span class="wq-subchk" style="cursor:default"><span>채팅 모델</span></span><span class="wq-capgrp" style="gap:5px;min-width:0">${selc('bridge:activeEngine',b.activeEngine,b.quickOptions||b.engineOptions,'m3-select',' style="height:22px;max-width:176px;padding:0 6px;font-size:11.5px;border-radius:5px" aria-label="채팅 모델 선택"')}<button type="button" class="w-cap-p${b.isExternal?' is-on':''}" data-act="quickBridge" title="채팅 모델 · 서사 튜닝 · 확장 노트 열기">튜닝·노트</button></span></div>`;
-    return `${alertRow}<div class="wq-head"><div class="m3-t"><b>현재 주입</b><small>${V.inj.armed ? `${V.inj.verified?'확인됨':'예정'} ${on.length}개 · ${fmt(V.inj.total)} / ${fmt(mCap)}자${subOn&&V.inj.overflow?.chars?' (+서브 '+fmt(V.inj.overflow.chars)+'자)':''}${V.reviews.length ? ` · 확인할 인지 ${V.reviews.length}건` : ''}` : '주입 꺼짐 · 상한 '+fmt(mCap)+'자'}${b.isExternal?' · '+esc(b.activeLabel):''}</small></div><button type="button" class="m3-ico" data-act="quickClose" aria-label="닫기">${ic('close')}</button></div>${ctrlBar}<div class="wq-list">${body}</div><div class="wq-foot"><span class="m3-muted">${V.quickCog.length ? '인지 체크는 다음 턴에 자동 초기화 · ' : ''}길게 누르면 전체 패널</span>${btn('채팅 모델', 'quickBridge', { cls: 'mini' })}${btn('RP 상담', 'quickTalk', { cls: 'mini' })}${btn('전체 설정', 'quickFull', { cls: 'mini', icon: 'set' })}</div>`;
+      `<div class="wq-ctrl" data-key="q-bridge"><span class="wq-subchk" style="cursor:default"><span>채팅 모델</span></span><span class="wq-capgrp" style="gap:5px;min-width:0">${selc('bridge:activeEngine',b.activeEngine,b.quickOptions||b.engineOptions,'m3-select',' style="height:22px;max-width:184px;padding:0 6px;font-size:11.5px;border-radius:5px" aria-label="채팅 모델 선택"')}<button type="button" class="w-cap-p${b.isExternal?' is-on':''}" data-act="quickBridge" title="채팅 모델 설정 열기">설정</button></span></div>`;
+    return `${alertRow}<div class="wq-head"><div class="m3-t"><b>현재 주입</b><small>${V.inj.armed ? `${V.inj.verified?'확인됨':'예정'} ${on.length}개 · ${fmt(V.inj.total)} / ${fmt(mCap)}자${subOn&&V.inj.overflow?.chars?' (+서브 '+fmt(V.inj.overflow.chars)+'자)':''}${V.reviews.length ? ` · 확인할 인지 ${V.reviews.length}건` : ''}` : '주입 꺼짐 · 상한 '+fmt(mCap)+'자'}${b.isExternal?' · '+esc(b.activeLabel):''}</small></div><button type="button" class="m3-ico" data-act="quickClose" aria-label="닫기">${ic('close')}</button></div>${ctrlBar}<div class="wq-list">${body}</div><div class="wq-foot"><span class="m3-muted">${V.quickCog.length ? '인지 체크는 다음 턴에 자동 초기화 · ' : ''}켜진 항목은 계속 포함 · 길게 누르면 전체 패널</span>${btn('RP 상담', 'quickTalk', { cls: 'mini' })}${btn('전체 설정', 'quickFull', { cls: 'mini', icon: 'set' })}</div>`;
   }
   let quickEl = null;
   function renderQuick() {
@@ -27023,7 +27044,7 @@ const RphBridge = (() => {
   }
 
   function listEngines() {
-    const out = [{ value: 'native', label: '크랙 기본 모델 (순정)', shortLabel: '크랙 기본 모델', ready: true }];
+    const out = [{ value: 'native', label: '크랙 기본 모델', shortLabel: '크랙 기본 모델', ready: true }];
     for (const [prov, meta] of Object.entries(BUILTIN_PROVIDERS)) {
       const ki = keyInfo(prov);
       const ready = !!ki.key;
@@ -27035,7 +27056,7 @@ const RphBridge = (() => {
         const short = String(title || id).split('·')[0].trim();
         out.push({
           value: `${prov}:${id}`,
-          label: ready ? `${title || id}` : `${title || id} (키 미등록)`,
+          label: ready ? `${title || id}` : `${title || id} (키 없음)`,
           shortLabel: short,
           ready,
         });
@@ -27044,10 +27065,10 @@ const RphBridge = (() => {
     for (const ep of CFG.customEndpoints || []) {
       if (!ep || !ep.id) continue;
       const ready = !!String(ep.apiKey || '').trim();
-      const name = ep.label || ep.modelId || '커스텀 서버';
+      const name = ep.label || ep.modelId || '직접 추가한 서버';
       out.push({
         value: `custom:${ep.id}`,
-        label: ready ? `[커스텀] ${name}` : `[커스텀] ${name} (키 미등록)`,
+        label: ready ? `직접 추가 · ${name}` : `직접 추가 · ${name} (키 없음)`,
         shortLabel: name,
         ready,
       });
@@ -27064,22 +27085,22 @@ const RphBridge = (() => {
     const modelId = key.slice(idx + 1);
     if (prov === 'custom') {
       const ep = (CFG.customEndpoints || []).find(x => x && x.id === modelId);
-      if (!ep) throw Error('선택한 커스텀 서버 설정을 찾지 못했습니다.');
+      if (!ep) throw Error('고른 호환 서버 설정을 찾지 못했어요.');
       const apiKey = String(ep.apiKey || '').trim();
-      if (!apiKey && !allowMissingKey) throw Error(`커스텀 서버 ‘${ep.label || ep.modelId}’의 API 키를 입력해 주세요.`);
+      if (!apiKey && !allowMissingKey) throw Error(`‘${ep.label || ep.modelId}’ 서버의 API 키를 적어 주세요.`);
       return {
         kind: 'openai-compat',
         provKey: 'custom',
-        providerName: ep.label || ep.modelId || '커스텀 서버',
+        providerName: ep.label || ep.modelId || '호환 서버',
         baseUrl: ep.baseUrl || 'http://127.0.0.1:11434/v1',
         apiKey,
         model: ep.modelId,
       };
     }
     const meta = BUILTIN_PROVIDERS[prov];
-    if (!meta) throw Error('알 수 없는 채팅 모델 제공자입니다: ' + prov);
+    if (!meta) throw Error('알 수 없는 서비스예요: ' + prov);
     const ki = keyInfo(prov);
-    if (!ki.key && !allowMissingKey) throw Error(`${meta.name} API 키가 없습니다. [채팅 모델] 또는 [설정 > 정리해 줄 AI]에 키를 등록해 주세요.`);
+    if (!ki.key && !allowMissingKey) throw Error(`${meta.name} API 키가 없어요. API 서비스의 [설정…]이나 [설정 › 정리해 줄 AI]에서 키를 먼저 넣어 주세요.`);
     const allModels = [...meta.presets, ...((CFG.extraModels && CFG.extraModels[prov]) || [])];
     const hit = allModels.find(m => m[0] === modelId);
     const title = hit ? String(hit[1]).split('·')[0].trim() : modelId;
@@ -27475,12 +27496,12 @@ const RphBridge = (() => {
         onerror() {
           finished = true;
           abortCurrent = null;
-          reject(new Error('외부 채팅 모델 서버 연결에 실패했습니다.'));
+          reject(new Error('외부 모델 서버에 연결하지 못했어요.'));
         },
         ontimeout() {
           finished = true;
           abortCurrent = null;
-          reject(new Error('외부 채팅 모델 응답 시간이 초과되었습니다 (3분).'));
+          reject(new Error('외부 모델 응답 시간이 지났어요 (3분).'));
         },
       });
       abortCurrent = () => {
@@ -27488,7 +27509,7 @@ const RphBridge = (() => {
           finished = true;
           abortCurrent = null;
           req.abort();
-          reject(new Error('외부 채팅 모델 생성을 취소했습니다.'));
+          reject(new Error('답변 기다리기를 멈췄어요.'));
         }
       };
     });
@@ -27675,15 +27696,15 @@ const RphBridge = (() => {
       return '';
     }
     if (!spec) return '';
-    busyLabel = opts.draftToRewrite ? `${spec.providerName} 1차 계승 재집필 중` : `${spec.providerName} 응답 생성 중`;
+    busyLabel = opts.draftToRewrite ? `${spec.providerName} 답변 다시 쓰는 중` : `${spec.providerName} 답변 쓰는 중`;
     paintUI();
     try {
       const payload = await buildExternalPayload(rid, room, spec, opts);
       const reply = (await callExternalLlm(spec, payload)).trim();
-      if (!reply) throw new Error('외부 채팅 모델이 빈 응답을 반환했습니다. (토큰 상한 또는 필터 설정을 확인해 주세요)');
+      if (!reply) throw new Error('외부 모델이 빈 답변을 돌려줬어요. (최대 답변 길이 또는 보정 설정을 확인해 주세요)');
       return reply;
     } catch (e) {
-      notify(`채팅 모델 오류: ${String(e?.message || e)}`, 'error', 6500);
+      notify(`채팅 모델: ${String(e?.message || e)}`, 'error', 6500);
       return '';
     } finally {
       busyLabel = '';
@@ -27777,7 +27798,7 @@ const RphBridge = (() => {
         await patchMessage(rid, targetMsgId, safeText);
       } else {
         await copyPlainText(safeText).catch(() => {});
-        notify(`서버 메시지 교체 실패(클립보드에 임시 복사됨): ${String(e?.message || e)}`, 'warn', 7000);
+        notify(`크랙 답변에 덮어쓰지 못해 클립보드에 복사해 두었어요: ${String(e?.message || e)}`, 'warn', 7000);
         return false;
       }
     }
@@ -27789,7 +27810,7 @@ const RphBridge = (() => {
     }
     updateLiveBubbleDom(targetMsgId, safeText);
     const modelName = activeMonitorLabel() || '외부 모델';
-    notify(useRewrite ? `${modelName} · 1차 설정·삽화 계승 재집필 반영 완료` : `${modelName} 응답 반영 완료`, 'success', 2800);
+    notify(useRewrite ? `${modelName} 답변으로 다시 써서 반영했어요.` : `${modelName} 답변을 반영했어요.`, 'success', 2600);
     return true;
   }
 
@@ -27809,17 +27830,23 @@ const RphBridge = (() => {
 
     const providers = Object.entries(BUILTIN_PROVIDERS).map(([key, meta]) => {
       const ki = keyInfo(key);
+      const extras = (CFG.extraModels && CFG.extraModels[key]) || [];
+      const totalCount = meta.presets.length + extras.length;
+      const firstLabel = String(meta.presets[0]?.[1] || meta.sampleModel || '').split('·')[0].trim();
+      const modelSummary = `${firstLabel} 외 ${Math.max(0, totalCount - 1)}개`;
       return {
         key,
         name: meta.name,
-        placeholder: ki.state === 'own' ? '전용 키 저장됨 · 새 키를 입력하면 교체' : meta.placeholder,
+        placeholder: ki.state === 'own' ? '저장됨 · 새 키를 넣으면 바뀌어요' : meta.placeholder,
         keyState: ki.state,
         sub: ki.state === 'own'
-          ? '채팅 모델 전용 API 키를 사용 중이에요'
+          ? `${modelSummary} · 채팅 전용 키 사용 중`
           : ki.state === 'shared'
-          ? '설정 > 정리해 줄 AI에 등록된 API 키를 자동 공유 중이에요'
-          : 'API 키를 입력하면 이 제공자의 모델을 바로 고를 수 있어요',
-        extras: (CFG.extraModels && CFG.extraModels[key]) || [],
+          ? `${modelSummary} · 설정의 보조 AI 키 함께 사용 중`
+          : key === 'openrouter'
+          ? '키 하나로 여러 회사 모델을 불러와 써요'
+          : `${modelSummary} · 키를 넣으면 바로 고를 수 있어요`,
+        extras,
       };
     });
 
@@ -27838,11 +27865,11 @@ const RphBridge = (() => {
       isExternal,
       activeLabel: cur.shortLabel,
       activeDesc: isExternal
-        ? `${cur.shortLabel} · ${CFG.serverStyle === 'rewrite' ? '1차 응답 계승 재집필' : '직접 생성 교체'}${activeProf ? ' · ' + activeProf.shortLabel : ''}`
-        : '크랙이 기본 제공하는 모델로 응답해요 (외부 API 소모 없음)',
+        ? `${cur.shortLabel} · ${CFG.serverStyle === 'rewrite' ? '삽화 · 상태창 유지' : '바로 생성'}${activeProf ? ' · ' + activeProf.shortLabel : ''}`
+        : '크랙이 기본 제공하는 모델로 답해요 · 외부 API를 쓰지 않아요',
       subtitle: isExternal
-        ? `${cur.shortLabel} 사용 중${activeProf ? ' · ' + activeProf.shortLabel : ''}`
-        : '크랙 기본 모델 사용 중 · 외부 채팅 모델 및 서사 튜닝 대기',
+        ? `${cur.shortLabel} · ${CFG.serverStyle === 'rewrite' ? '삽화 · 상태창 유지' : '바로 생성'}${activeProf ? ' · ' + activeProf.shortLabel : ''}`
+        : '크랙 기본 모델 · 다른 AI로 바꾸거나 문체와 추가 노트를 설정해요',
       serverStyle: CFG.serverStyle === 'rewrite' ? 'rewrite' : 'direct',
       busy: !!busyLabel,
       busyLabel,
@@ -27859,13 +27886,13 @@ const RphBridge = (() => {
         retryOnFilter: CFG.tuning?.retryOnFilter !== false,
       },
       tuningDesc: CFG.tuning?.mode === 'off'
-        ? '별도 서사 튜닝 지침을 넣지 않고 순정 상태로 호출해요'
+        ? '별도 문체 · 서사 보정 없이 모델 순정 상태로 보내요'
         : activeProf
-        ? `${activeProf.shortLabel} — ${activeProf.desc}`
-        : '선택한 모델 계열에 맞춰 자동 보정해요',
+        ? `${activeProf.shortLabel} · ${activeProf.desc}`
+        : '고른 모델에 맞춰 알아서 다듬어요',
       tuningProfiles: Object.values(MODEL_TUNING_PROFILES).map(p => ({
         id: p.id,
-        label: p.shortLabel,
+        label: p.shortLabel.replace(' 튜닝', ' 맞춤'),
         desc: p.desc,
         active: !!activeProf && activeProf.id === p.id && isExternal,
         customized: !!(CFG.tuning?.overrides?.[p.id] && (CFG.tuning.overrides[p.id].top || CFG.tuning.overrides[p.id].bottom)),
@@ -27941,7 +27968,21 @@ const RphBridge = (() => {
   function setStyle(style) {
     CFG.serverStyle = style === 'rewrite' ? 'rewrite' : 'direct';
     saveCfg();
-    notify(CFG.serverStyle === 'rewrite' ? '1차 응답 계승 재집필 모드로 바꿨어요.' : '직접 생성 교체 모드로 바꿨어요.', 'info', 2200);
+    notify(CFG.serverStyle === 'rewrite' ? '삽화 · 상태창 유지 방식으로 바꿨어요.' : '바로 생성 방식으로 바꿨어요.', 'info', 2200);
+  }
+
+  function setMaxTokensPreset(n) {
+    const v = Math.max(512, Math.min(16384, Number(n) || 4096));
+    CFG.params.maxTokens = v;
+    saveCfg();
+    notify(`최대 답변 길이를 ${v.toLocaleString()}토큰으로 맞췄어요.`, 'success', 2000);
+  }
+
+  function setContextTurnsPreset(n) {
+    const v = Math.max(10, Math.min(300, Number(n) || 80));
+    CFG.params.contextTurns = v;
+    saveCfg();
+    notify(`읽을 지난 대화를 최근 ${v}개로 맞췄어요.`, 'success', 2000);
   }
 
   function clearDedicatedKey(prov) {
@@ -27951,14 +27992,14 @@ const RphBridge = (() => {
       CFG.activeEngine = 'native';
     }
     saveCfg();
-    notify(`${BUILTIN_PROVIDERS[prov]?.name || prov} 전용 키를 비웠어요.`, 'info', 2400);
+    notify(`${BUILTIN_PROVIDERS[prov]?.name || prov} 전용 키를 지웠어요.`, 'info', 2400);
   }
 
   async function testActiveConnection() {
     if (testing) return;
     const spec = resolveActiveSpec(false);
     if (!spec) {
-      notify('외부 채팅 모델을 먼저 선택해 주세요.', 'warn');
+      notify('외부 모델을 먼저 골라 주세요.', 'warn');
       return;
     }
     testing = true;
@@ -27967,16 +28008,16 @@ const RphBridge = (() => {
       const reply = await callExternalLlm(
         spec,
         {
-          systemTop: '연결 테스트입니다. 다른 말 없이 OK 두 글자만 답하세요.',
+          systemTop: '연결 확인입니다. 다른 말 없이 OK 두 글자만 답하세요.',
           bottomForce: '',
           prefill: '',
           messages: [{ role: 'user', content: 'OK라고 답해 주세요.' }],
         },
         { maxTokensOverride: 64 }
       );
-      notify(`${spec.providerName} 연결 성공 · 응답: ${String(reply || '').trim().slice(0, 40) || '확인됨'}`, 'success', 4500);
+      notify(`${spec.providerName} 연결 확인 완료 · ${String(reply || '').trim().slice(0, 40) || '응답 정상'}`, 'success', 4200);
     } catch (e) {
-      notify(`연결 테스트 실패: ${String(e?.message || e)}`, 'error', 6500);
+      notify(`연결하지 못했어요: ${String(e?.message || e)}`, 'error', 6500);
     } finally {
       testing = false;
       paintUI();
@@ -27988,44 +28029,112 @@ const RphBridge = (() => {
     const rid = String(apiChatIdOf(room) || '');
     let spec = null;
     try { spec = resolveActiveSpec(true); } catch (_) {}
-    const payload = await RLOG.show('프롬프트 조립 확인 중…', () => buildExternalPayload(rid, room, spec));
+    const payload = await RLOG.show('보내는 지침 확인 중…', () => buildExternalPayload(rid, room, spec));
     const fullText =
-      `=== [System Top (${payload.systemTop.length.toLocaleString()}자)] ===\n${payload.systemTop}\n\n` +
-      (payload.bottomForce ? `=== [Post-History 강제 지침 (${payload.bottomForce.length.toLocaleString()}자)] ===\n${payload.bottomForce}\n\n` : '') +
-      (payload.prefill ? `=== [응답 시작 프리필] ===\n${payload.prefill}\n\n` : '') +
-      `=== [전송 대화 내역 (${payload.messages.length}개 메시지)] ===\n` +
-      payload.messages.map((m, i) => `[${i + 1}] ${m.role.toUpperCase()}: ${m.content.slice(0, 220)}${m.content.length > 220 ? '…' : ''}`).join('\n\n');
+      `=== [맨 위 지침 · 기억 (${payload.systemTop.length.toLocaleString()}자)] ===\n${payload.systemTop}\n\n` +
+      (payload.bottomForce ? `=== [맨 끝 강조 지침 (${payload.bottomForce.length.toLocaleString()}자)] ===\n${payload.bottomForce}\n\n` : '') +
+      (payload.prefill ? `=== [답변 첫머리 고정] ===\n${payload.prefill}\n\n` : '') +
+      `=== [함께 보내는 지난 대화 (${payload.messages.length}개)] ===\n` +
+      payload.messages.map((m, i) => `[${i + 1}] ${m.role === 'user' ? '나' : 'AI'}: ${m.content.slice(0, 220)}${m.content.length > 220 ? '…' : ''}`).join('\n\n');
     RUI.openSheet('viewer', {
-      title: '외부 채팅 모델 프롬프트 미리보기',
-      desc: `${spec ? spec.providerName : '크랙 기본 모델(가상 조립)'} · 상단 ${payload.systemTop.length.toLocaleString()}자 · 대화 ${payload.messages.length}개`,
+      title: '채팅 모델에 보내는 지침 미리보기',
+      desc: `${spec ? spec.providerName : '크랙 기본 모델 기준 미리보기'} · 지침 ${payload.systemTop.length.toLocaleString()}자 · 지난 대화 ${payload.messages.length}개`,
       text: fullText,
       plain: true,
     });
   }
 
-  function openAddModelSheet(prov) {
+  function openProvSheet(prov) {
     const meta = BUILTIN_PROVIDERS[prov];
     if (!meta) return;
-    RUI.openSheet('bridgeAddModel', {
+    RUI.openSheet('bridgeProv', {
       prov,
       provName: meta.name,
-      placeholder: '예: ' + (meta.sampleModel || ''),
-      draft: { modelId: '', label: '' },
+      canShare: prov !== 'openrouter',
+      placeholder: meta.placeholder,
+      sampleModel: meta.sampleModel || '',
+      draft: { apiKey: '', modelId: '', label: '', test: '', testMsg: '' },
     });
   }
 
-  function saveAddModelSheet(dlgId) {
+  function saveProvSheet(dlgId) {
     const d = RUI.ui.dlg(dlgId);
     if (!d) return;
-    const id = String(d.draft?.modelId || '').trim();
-    const label = String(d.draft?.label || '').trim() || id;
-    if (!id) throw Error('모델 ID를 입력해 주세요.');
-    const list = (CFG.extraModels[d.prov] = Array.isArray(CFG.extraModels[d.prov]) ? CFG.extraModels[d.prov] : []);
-    if (!list.some(m => m[0] === id)) list.push([id, label]);
-    if (keyInfo(d.prov).key) CFG.activeEngine = `${d.prov}:${id}`;
+    const prov = d.prov;
+    const typedKey = String(d.draft?.apiKey || '').trim();
+    const newModelId = String(d.draft?.modelId || '').trim();
+    const newLabel = String(d.draft?.label || '').trim() || newModelId;
+    if (typedKey) CFG.keys[prov] = typedKey;
+    if (newModelId) {
+      const list = (CFG.extraModels[prov] = Array.isArray(CFG.extraModels[prov]) ? CFG.extraModels[prov] : []);
+      if (!BUILTIN_PROVIDERS[prov].presets.some(m => m[0] === newModelId) && !list.some(m => m[0] === newModelId)) {
+        list.push([newModelId, newLabel]);
+      }
+      if (keyInfo(prov).key) CFG.activeEngine = `${prov}:${newModelId}`;
+    }
     saveCfg();
     RUI.closeSheet(d, true);
-    notify(`‘${label}’ 모델을 목록에 추가했어요.`, 'success', 2600);
+    notify(`${d.provName} 설정을 저장했어요.`, 'success', 2400);
+  }
+
+  async function testProvSheet(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d || d.draft?.test === 'busy') return;
+    const prov = d.prov, meta = BUILTIN_PROVIDERS[prov];
+    const apiKey = String(d.draft?.apiKey || '').trim() || keyInfo(prov).key;
+    if (!apiKey) {
+      d.draft.test = 'err';
+      d.draft.testMsg = '먼저 API 키를 입력해 주세요.';
+      paintUI();
+      return;
+    }
+    const modelId = String(d.draft?.modelId || '').trim() || meta.presets[0]?.[0] || meta.sampleModel;
+    d.draft.test = 'busy';
+    d.draft.testMsg = '';
+    paintUI();
+    try {
+      const spec = {
+        kind: prov === 'claude' ? 'claude' : prov === 'gemini' ? 'gemini' : 'openai-compat',
+        provKey: prov,
+        providerName: meta.name,
+        baseUrl: meta.baseUrl || '',
+        apiKey,
+        model: modelId,
+      };
+      const reply = await callExternalLlm(
+        spec,
+        {
+          systemTop: '연결 확인입니다. 다른 말 없이 OK 두 글자만 답하세요.',
+          bottomForce: '',
+          prefill: '',
+          messages: [{ role: 'user', content: 'OK라고 답해 주세요.' }],
+        },
+        { maxTokensOverride: 64 }
+      );
+      const live = RUI.ui.dlg(dlgId);
+      if (live) {
+        live.draft.test = 'ok';
+        live.draft.testMsg = `${modelId} 연결 성공 (${String(reply || '').trim().slice(0, 24) || '확인됨'}) · 저장을 누르면 유지돼요`;
+      }
+    } catch (e) {
+      const live = RUI.ui.dlg(dlgId);
+      if (live) {
+        live.draft.test = 'err';
+        live.draft.testMsg = String(e?.message || e);
+      }
+    } finally {
+      paintUI();
+    }
+  }
+
+  function clearProvSheetKey(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d) return;
+    clearDedicatedKey(d.prov);
+    d.draft.apiKey = '';
+    d.draft.test = '';
+    d.draft.testMsg = '';
+    paintUI();
   }
 
   function deleteExtraModel(arg) {
@@ -28034,7 +28143,7 @@ const RphBridge = (() => {
     CFG.extraModels[prov] = CFG.extraModels[prov].filter(m => m[0] !== id);
     if (CFG.activeEngine === `${prov}:${id}`) CFG.activeEngine = 'native';
     saveCfg();
-    notify('추가 모델을 목록에서 지웠어요.', 'info', 2200);
+    notify('추가한 모델을 목록에서 지웠어요.', 'info', 2200);
   }
 
   function openCustomEpSheet(epId = '') {
@@ -28059,10 +28168,10 @@ const RphBridge = (() => {
     const modelId = String(d.draft?.modelId || '').trim();
     const label = String(d.draft?.label || '').trim() || modelId;
     const typedKey = String(d.draft?.apiKey || '').trim();
-    if (!baseUrl || !modelId) throw Error('Base URL과 모델 ID를 모두 입력해 주세요.');
+    if (!baseUrl || !modelId) throw Error('서버 주소와 모델 ID를 모두 적어 주세요.');
     const existing = d.epId ? (CFG.customEndpoints || []).find(x => x.id === d.epId) : null;
     const apiKey = typedKey || existing?.apiKey || '';
-    if (!apiKey) throw Error('API 키를 입력해 주세요. (인증 없는 로컬 서버라면 local을 입력하세요)');
+    if (!apiKey) throw Error('API 키를 적어 주세요. (인증 없는 로컬 서버라면 local을 적으세요)');
     if (existing) {
       Object.assign(existing, { label, baseUrl, modelId, apiKey });
       CFG.activeEngine = `custom:${existing.id}`;
@@ -28073,16 +28182,19 @@ const RphBridge = (() => {
     }
     saveCfg();
     RUI.closeSheet(d, true);
-    notify(`커스텀 서버 ‘${label}’을 저장했어요.`, 'success', 2600);
+    notify(`‘${label}’ 서버를 저장했어요.`, 'success', 2600);
   }
 
   function deleteCustomEp(epId) {
     const hit = (CFG.customEndpoints || []).find(x => x.id === epId);
-    if (!hit || !confirm(`커스텀 서버 ‘${hit.label || hit.modelId}’을 삭제할까요?`)) return;
+    if (!hit || !confirm(`‘${hit.label || hit.modelId}’ 서버를 지울까요?`)) return;
     CFG.customEndpoints = (CFG.customEndpoints || []).filter(x => x.id !== epId);
     if (CFG.activeEngine === `custom:${epId}`) CFG.activeEngine = 'native';
     saveCfg();
-    notify('커스텀 서버를 삭제했어요.', 'info', 2200);
+    for (const d of [...(RUI?.ui?.dialogs?.() || [])]) {
+      if (d.type === 'bridgeCustomEp' && d.epId === epId) RUI.closeSheet(d, true);
+    }
+    notify('호환 서버를 지웠어요.', 'info', 2200);
   }
 
   function openOpenRouterSearch() {
@@ -28108,17 +28220,17 @@ const RphBridge = (() => {
             added: addedSet.has(String(m.id || '')),
           })).filter(m => m.id);
         } catch (e) {
-          live.error = '모델 목록 파싱 실패: ' + String(e?.message || e);
+          live.error = '모델 목록을 읽지 못했어요: ' + String(e?.message || e);
         }
         paintUI();
       },
       onerror() {
         const live = RUI.ui.dlg(d.id);
-        if (live) { live.loading = false; live.error = 'OpenRouter 모델 목록 서버 연결에 실패했습니다.'; paintUI(); }
+        if (live) { live.loading = false; live.error = 'OpenRouter 서버에 연결하지 못했어요.'; paintUI(); }
       },
       ontimeout() {
         const live = RUI.ui.dlg(d.id);
-        if (live) { live.loading = false; live.error = 'OpenRouter 목록 조회 시간이 초과되었습니다.'; paintUI(); }
+        if (live) { live.loading = false; live.error = 'OpenRouter 목록을 불러오는 시간이 지났어요.'; paintUI(); }
       },
     });
   }
@@ -28135,9 +28247,9 @@ const RphBridge = (() => {
     }
     if (keyInfo('openrouter').key) {
       CFG.activeEngine = `openrouter:${modelId}`;
-      notify(`‘${label}’ 모델을 추가하고 선택했어요.`, 'success', 2600);
+      notify(`‘${label}’ 모델을 고르고 저장했어요.`, 'success', 2600);
     } else {
-      notify(`‘${label}’ 모델을 목록에 추가했어요. OpenRouter API 키를 입력하면 바로 선택할 수 있어요.`, 'info', 4000);
+      notify(`‘${label}’ 모델을 목록에 넣었어요. OpenRouter 키를 입력하면 바로 쓸 수 있어요.`, 'info', 4000);
     }
     saveCfg();
     if (d) RUI.closeSheet(d, true);
@@ -28150,7 +28262,7 @@ const RphBridge = (() => {
     const base = defaultProfilePair(profileId);
     RUI.openSheet('bridgeTuningEdit', {
       profileId,
-      title: p.shortLabel,
+      title: p.shortLabel.replace(' 튜닝', ' 맞춤'),
       draft: {
         top: ov && (ov.top || ov.bottom) ? ov.top || '' : base.top,
         bottom: ov && (ov.top || ov.bottom) ? ov.bottom || '' : base.bottom,
@@ -28164,7 +28276,7 @@ const RphBridge = (() => {
     const base = defaultProfilePair(d.profileId);
     d.draft.top = base.top;
     d.draft.bottom = base.bottom;
-    notify('기본 튜닝 지침을 불러왔어요. [저장]을 누르면 적용됩니다.', 'info', 2500);
+    notify('기본 지침을 불러왔어요. [저장]을 누르면 반영돼요.', 'info', 2500);
   }
 
   function saveTuningSheet(dlgId) {
@@ -28194,8 +28306,8 @@ const RphBridge = (() => {
       config: safeCfg,
       notes: NOTES,
     };
-    downloadText(JSON.stringify(payload, null, 2), `RP도우미_채팅모델_확장노트_${Date.now()}.json`, 'application/json');
-    notify('확장 노트 · 튜닝 설정 JSON 저장을 요청했어요. (API 키는 제외됨)', 'success', 3200);
+    downloadText(JSON.stringify(payload, null, 2), `RP도우미_채팅모델_추가노트_${Date.now()}.json`, 'application/json');
+    notify('추가 노트 · 보정 백업 파일 저장을 요청했어요. (API 키는 들어가지 않아요)', 'success', 3200);
   }
 
   function importJson() {
@@ -28209,7 +28321,7 @@ const RphBridge = (() => {
         const data = await readImportedJsonFile(f, { maxBytes: 10 * 1024 * 1024, strict: true });
         const inNotes = data?.notes && typeof data.notes === 'object' ? data.notes : null;
         const inCfg = data?.config && typeof data.config === 'object' ? data.config : null;
-        if (!inNotes && !inCfg) throw Error('유효한 확장 노트 · 채팅 모델 백업 JSON이 아닙니다.');
+        if (!inNotes && !inCfg) throw Error('추가 노트 · 채팅 모델 백업 파일이 아니에요.');
         if (inNotes) {
           NOTES = {
             topSystem: String(inNotes.topSystem ?? NOTES.topSystem ?? ''),
@@ -28237,9 +28349,9 @@ const RphBridge = (() => {
           saveCfg();
         }
         paintUI();
-        notify('확장 노트 · 튜닝 백업을 불러왔어요.', 'success', 3200);
+        notify('추가 노트 · 보정 백업을 불러왔어요.', 'success', 3200);
       } catch (e) {
-        notify(`가져오기 실패: ${String(e?.message || e)}`, 'error', 5000);
+        notify(`불러오지 못했어요: ${String(e?.message || e)}`, 'error', 5000);
       } finally {
         input.value = '';
       }
@@ -28262,11 +28374,15 @@ const RphBridge = (() => {
     view,
     bind,
     setStyle,
+    setMaxTokensPreset,
+    setContextTurnsPreset,
     clearDedicatedKey,
     testActiveConnection,
     openPreviewSheet,
-    openAddModelSheet,
-    saveAddModelSheet,
+    openProvSheet,
+    saveProvSheet,
+    testProvSheet,
+    clearProvSheetKey,
     deleteExtraModel,
     openCustomEpSheet,
     saveCustomEpSheet,
@@ -28287,12 +28403,16 @@ const WUI_ADAPTER={isChatPath:path=>!!getChatIdFromPath(path),vm:WUIReadModel,mo
 WUI_ADAPTER.bind.bridge = (v, sub) => RphBridge.bind(sub, v);
 Object.assign(WUI_ADAPTER.act, {
  bridgeStyle: s => RphBridge.setStyle(s),
+ bridgeMaxTok: n => RphBridge.setMaxTokensPreset(n),
+ bridgeTurns: n => RphBridge.setContextTurnsPreset(n),
  bridgeClearKey: p => RphBridge.clearDedicatedKey(p),
  bridgeTest: () => RphBridge.testActiveConnection(),
  bridgeAbort: () => RphBridge.abortGeneration(),
  bridgePreview: () => RphBridge.openPreviewSheet(),
- bridgeAddModelOpen: p => RphBridge.openAddModelSheet(p),
- bridgeAddModelSave: id => RphBridge.saveAddModelSheet(id),
+ bridgeProvOpen: p => RphBridge.openProvSheet(p),
+ bridgeProvSave: id => RphBridge.saveProvSheet(id),
+ bridgeProvTest: id => RphBridge.testProvSheet(id),
+ bridgeProvClear: id => RphBridge.clearProvSheetKey(id),
  bridgeDelModel: arg => RphBridge.deleteExtraModel(arg),
  bridgeEpOpen: id => RphBridge.openCustomEpSheet(id),
  bridgeEpSave: id => RphBridge.saveCustomEpSheet(id),
