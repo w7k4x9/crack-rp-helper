@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         크랙 RP 도우미
 // @namespace    https://github.com/w7k4x9/crack-rp-helper
-// @version      2.7.0
+// @version      2.8.0
 // @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='5.5' x2='0' y2='122.5' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232C9BFF'/%3E%3Cstop offset='1' stop-color='%23047CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M122.5 64.0 L122.4 68.9 L122.0 73.2 L121.5 77.2 L120.7 81.1 L119.7 84.8 L118.4 88.4 L117.0 91.9 L115.3 95.2 L113.5 98.3 L111.4 101.3 L109.1 104.1 L106.7 106.7 L104.1 109.1 L101.3 111.4 L98.3 113.5 L95.2 115.3 L91.9 117.0 L88.4 118.4 L84.8 119.7 L81.1 120.7 L77.2 121.5 L73.2 122.0 L68.9 122.4 L64.0 122.5 L59.1 122.4 L54.8 122.0 L50.8 121.5 L46.9 120.7 L43.2 119.7 L39.6 118.4 L36.1 117.0 L32.8 115.3 L29.7 113.5 L26.7 111.4 L23.9 109.1 L21.3 106.7 L18.9 104.1 L16.6 101.3 L14.5 98.3 L12.7 95.2 L11.0 91.9 L9.6 88.4 L8.3 84.8 L7.3 81.1 L6.5 77.2 L6.0 73.2 L5.6 68.9 L5.5 64.0 L5.6 59.1 L6.0 54.8 L6.5 50.8 L7.3 46.9 L8.3 43.2 L9.6 39.6 L11.0 36.1 L12.7 32.8 L14.5 29.7 L16.6 26.7 L18.9 23.9 L21.3 21.3 L23.9 18.9 L26.7 16.6 L29.7 14.5 L32.8 12.7 L36.1 11.0 L39.6 9.6 L43.2 8.3 L46.9 7.3 L50.8 6.5 L54.8 6.0 L59.1 5.6 L64.0 5.5 L68.9 5.6 L73.2 6.0 L77.2 6.5 L81.1 7.3 L84.8 8.3 L88.4 9.6 L91.9 11.0 L95.2 12.7 L98.3 14.5 L101.3 16.6 L104.1 18.9 L106.7 21.3 L109.1 23.9 L111.4 26.7 L113.5 29.7 L115.3 32.8 L117.0 36.1 L118.4 39.6 L119.7 43.2 L120.7 46.9 L121.5 50.8 L122.0 54.8 L122.4 59.1Z' fill='url%28%23g%29'/%3E%3Cpath d='M64 32c-19.9 0-36 13-36 29.3 0 9.2 5.1 17.4 13.1 22.8L38 96.5l14.9-7.6c3.5.9 7.2 1.3 11.1 1.3 19.9 0 36-13 36-29S83.9 32 64 32z' fill='%23fff'/%3E%3Cpath d='M64 46v16l10.5 6.5' fill='none' stroke='%231688FF' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E
 // @downloadURL  https://raw.githubusercontent.com/w7k4x9/crack-rp-helper/main/crack-rp-helper.user.js
 // @updateURL    https://raw.githubusercontent.com/w7k4x9/crack-rp-helper/main/crack-rp-helper.user.js
-// @description  크랙 RP 도우미 — 크랙 RP용 장기기억·인지·자료집을 관리하고 AI에게 넣어 줍니다.
+// @description  크랙 RP 도우미 — 크랙 RP용 장기기억·인지·자료집을 관리하고 외부 채팅 모델·서사 튜닝·확장 노트를 통합 지원합니다.
 // @author       w7k4x9
 // @license      All Rights Reserved
 // @match        https://crack.wrtn.ai/*
@@ -18,6 +18,7 @@
 // @connect      api.deepseek.com
 // @connect      api.anthropic.com
 // @connect      api.openai.com
+// @connect      openrouter.ai
 // @connect      *
 // @connect      aiplatform.googleapis.com
 // @connect      *.aiplatform.googleapis.com
@@ -269,8 +270,22 @@
   }
  let RUI=null;
 
+  // 단독 구버전 크랙 브릿지(crack-bridge.user.js)가 함께 켜져 있더라도 중복 아이콘이 뜨지 않게 통합 점유 플래그를 먼저 선언합니다.
+  try {
+    const h = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+    h.__CRACK_BRIDGE_LOADED__ = true;
+    window.__CRACK_BRIDGE_LOADED__ = true;
+    const dropLegacyBridgeDom = () => {
+      for (const id of ['crack-bridge-slot', 'crack-bridge-host', 'crack-bridge-thread']) {
+        document.getElementById(id)?.remove();
+      }
+    };
+    if (document.body) dropLegacyBridgeDom();
+    else document.addEventListener('DOMContentLoaded', dropLegacyBridgeDom, { once: true });
+  } catch (_) {}
+
   // 화면에 보이는 버전은 설치된 스크립트(@version)를 그대로 읽는다. 예전엔 2.1.0에 고정돼 있었다.
-  const SCRIPT_VERSION = (()=>{try{const v=typeof GM_info==='object'&&GM_info&&GM_info.script&&GM_info.script.version;if(v)return String(v);}catch(_){}return '2.7.0';})();
+  const SCRIPT_VERSION = (()=>{try{const v=typeof GM_info==='object'&&GM_info&&GM_info.script&&GM_info.script.version;if(v)return String(v);}catch(_){}return '2.8.0';})();
   const EDITION = 'standalone';
   const RUNTIME_HOST = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
   // Managers without synchronous GM storage (iOS Userscripts, Greasemonkey 4) cannot keep settings; say so instead of a raw ReferenceError.
@@ -9469,6 +9484,11 @@ const RphImportPeople=(()=>{
       if (!room || String(apiChatIdOf(room)) !== String(event.detail?.apiChatId || '')) return;
       RphDisplayDrain.enqueue(event.detail.apiChatId,async()=>{
         if(unstartedRooms.has(room)){try{await saveRoom(room);}catch(e){console.warn('[RP 도우미] 첫 대화 저장 실패',e);return;}if(state.currentRoom!==room)return;}
+        if(typeof RphBridge!=='undefined'&&RphBridge.shouldReplaceCompleted(event.detail?.apiChatId)){
+          try{await RphBridge.completeTurnReplacement(event.detail,room);}
+          catch(e){console.warn('[RP 도우미 · 채팅 모델] 응답 교체 실패',e);}
+          if(state.currentRoom!==room)return;
+        }
         scheduleRecovery(0);
         scheduleMessageInjectionMagnifier(0);
         void WUIRefreshTurnCount(room,true);
@@ -21540,6 +21560,7 @@ async function convertTextToLoreEntries(sourceText) {return await RLOG.run("텍�
   // 판단이 실패하면 안전하게 기존 절차를 사용합니다.
   function sendNeedsPreparation(room,rid){
     try{
+      if(typeof RphBridge!=='undefined'&&(RphBridge.isExternalActive()||RphBridge.needsNativeNoteSync()))return true;
       if(!room||String(apiChatIdOf(room))!==rid)return true;
       if(room.pending||generationGates.has(rid)||ReplayGuard.pending(rid))return true;
       const auto=U3.view(room);
@@ -21610,7 +21631,8 @@ async function convertTextToLoreEntries(sourceText) {return await RLOG.run("텍�
         }
       }
       // 주입·재전송이 없는 방의 기준점은 자동 정리의 생성 추적용입니다. 읽지 못하면 자동 정리가 없는 방과 같이 추적 없이 보냅니다.
-      const untrackedOk=!replay&&!!currentRoom&&!currentRoom.pending&&isAiAutomationReady();let untracked=false;
+      const bridgeActive=typeof RphBridge!=='undefined'&&RphBridge.isExternalActive();
+      const untrackedOk=!bridgeActive&&!replay&&!!currentRoom&&!currentRoom.pending&&isAiAutomationReady();let untracked=false;
       let baselineFrame=null;
       for(let attempt=0;;attempt++){
         try{baselineFrame=stableFrame(await waitForRphOperation(fetchRecentMessages(rid,50),controller.signal));assertActive();break;}
@@ -21640,12 +21662,20 @@ async function convertTextToLoreEntries(sourceText) {return await RLOG.run("텍�
       if(untrackedOk)gate.autoOnly=true;
       recordSocketDiag({dir:'out',event:parsed.event,rid,ackId:gate.req.ackId,shape:socketPayloadShape(parsed.payload)});
       generationGates.set(rid,gate);scheduleRecovery(APP.activePollMs);
+      if(typeof RphBridge!=='undefined'&&RphBridge.needsNativeNoteSync()){
+        try{await RphBridge.syncNativeNoteBeforeSend(rid,currentRoom,typeof text==='string'?stripDrawerBlock(text):'');}
+        catch(e){console.warn('[RP 도우미 · 확장 노트] 순정 유저노트 동기화 건너뜀',e);}
+      }
       // Mark the send only after the native call returns; a throwing send must still restore the manual-choice mark.
       // 기억 서랍: 찾은 예전 장면을 이 유저 메시지 끝에 숨김 주석으로 붙여 보낸다(5만 자 주입과 별개). 못 붙이면 원래 프레임 그대로.
       const outgoing=parsed.event==='send'&&typeof text==='string'&&currentRoom?.pending?RphDrawer.attach(data,currentRoom,text):data;
       try{previousSend.call(socket,outgoing);sendAttempted=true;}catch(error){deleteGenerationGateIfCurrent(rid,gate);throw error;}
       gate.sentAt=Date.now();if(parsed.event==='send'&&typeof text==='string')gate.draft=text;
       if(parsed.event==='reroll')RphHistory.expire(rid);
+      if(bridgeActive){
+        try{RphBridge.onTurnDispatched({rid,room:currentRoom,gateToken:gate.token,kind:parsed.event,userText:parsed.event==='send'&&typeof text==='string'?stripDrawerBlock(text):'',baselineAssistantId:String(gate.baseline?.assistantId||'')});}
+        catch(e){console.warn('[RP 도우미 · 채팅 모델] 외부 생성 시작 실패',e);}
+      }
       // Do not add storage latency to the actual WebSocket send.
       if(currentRoom&&unstartedRooms.has(currentRoom))void saveRoom(currentRoom).catch(e=>console.warn('[RP 도우미] 첫 전송 방 저장 실패',e));
       }finally{clearTimeout(deadline);}
@@ -22880,7 +22910,7 @@ function createRphUI(AD) {
     know: { aware: '알고 있음', knowsPart: '일부만 앎', suspects: '의심', heardOnly: '전해 들음', denies: '부정', misbelieves: '오해', forgot: '잊음', unaware: '모름', unverified: '확인 안 됨' } };
 
   /* ───────── 3. 화면 상태 (UI 전용 · 저장 안 함) ───────── */
-  const S = { open: false, leaving: false, tab: 'check', mem: 'state', thView: 'open', cog: 'people', openSet: new Set(['inj']), dialogs: [], toasts: [], jobs: [],
+  const S = { open: false, leaving: false, tab: 'check', mem: 'state', thView: 'open', cog: 'people', bridgeSub: 'engine', openSet: new Set(['inj']), dialogs: [], toasts: [], jobs: [],
     quick: false, quickLeaving: false, monHold: false, pos: null, size: null, dragging: false, search: '',   scrollTop: false, wantFocus: false };
   // 주입 크기 단위(자/KB)만 이 브라우저에 기억합니다.
   try { S.capKb = localStorage.getItem('rph-m3-cap-unit') === 'kb'; } catch (_) { S.capKb = false; }
@@ -22904,6 +22934,7 @@ function createRphUI(AD) {
     lore: { enabled: false, sem: false, max: 4, dens: 'balanced', lastSel: null, auto: { enabled: false, interval: 5, read: 8, pending: 0, last: '' }, packs: [] },
 
     ai: { providerLabel: '', model: '', manual: false, ready: true, job: null },
+    bridge: { activeEngine: 'native', isExternal: false, activeLabel: '크랙 기본 모델', activeDesc: '', subtitle: '', serverStyle: 'direct', busy: false, busyLabel: '', testing: false, engineOptions: [['native', '크랙 기본 모델 (순정)']], quickOptions: [['native', '크랙 기본 모델']], providers: [], customEndpoints: [], params: { maxTokens: 4096, contextTurns: 80, includeRphMemory: true, includeStoryInfo: true, autoLoadMyWork: false, preserveCreatorHud: true, sendTemperature: false, temperature: 0.85 }, tuning: { mode: 'auto', antiSycophancy: true, erpContinuity: true, retryOnFilter: true }, tuningDesc: '', tuningProfiles: [], notes: { topSystem: '', bottomForce: '', prefill: '', roomSheet: '', roomMemo: '', totalChars: 0 }, nativeNote: { enabled: false } },
     pol: { state: true, threads: true, log: true, lore: true, char: true, extra: true, cog: 'smart' },
     autoChar: false,
     quickCog: [],
@@ -23863,6 +23894,86 @@ function mRelationships() {
     if(first&&innerWidth>768&&!S.dialogs.length&&document.activeElement?.tagName!=='TEXTAREA')root.querySelector('.wt-compose textarea')?.focus({preventScroll:true});
   }
 
+  /* ───────── 11-B. 화면: 채팅 모델 · 서사 튜닝 · 확장 노트 ───────── */
+  function vBridge(){
+    const b=V.bridge||DEF.bridge,sub=['engine','tuning','notes'].includes(S.bridgeSub)?S.bridgeSub:'engine';
+    const subTabs=`<div class="m3-bottomgap" data-key="bridge-subtabs">${tabs([['engine','모델 · API 연결'],['tuning','서사 튜닝'],['notes','확장 노트 · 지침']],sub,'bridgeSub')}</div>`;
+    if(sub==='engine'){
+      const engineHelp=helpSections([
+        ['동작 원리','메시지를 보내거나 리롤할 때 크랙 정식 턴(크래커 소모 · RP 도우미 기억/인물 정리 연동)을 그대로 거친 뒤, 서버 메시지 PATCH 검증 경로로 선택한 외부 모델의 답변을 즉시 덮어씁니다.'],
+        ['직접 생성 vs 1차 계승 재집필','직접 생성은 전송과 동시에 외부 모델을 병렬 호출해 속도가 빠릅니다. 1차 계승 재집필은 크랙 순정 1차 답변이 나온 뒤 상황 삽화 URL(![...](https://...)), 페이지 헤더, 숨김 상태 주석을 그대로 물려받아 문체와 감정선만 깊이 있게 다시 집필합니다.'],
+        ['API 키 자동 공유','설정 탭의 [정리해 줄 AI]에 이미 저장된 Gemini · Claude · DeepSeek · OpenAI 키가 있으면 별도 입력 없이 자동으로 공유합니다. 채팅 전용 키를 따로 넣고 싶을 때만 아래 칸에 입력하세요.']]);
+      const styleSeg=`<span class="w-seg" role="radiogroup" aria-label="턴 동기화 방식"><button type="button" role="radio" aria-checked="${b.serverStyle!=='rewrite'}" data-act="bridgeStyle" data-arg="direct">직접 생성</button><button type="button" role="radio" aria-checked="${b.serverStyle==='rewrite'}" data-act="bridgeStyle" data-arg="rewrite">1차 계승 재집필</button></span>`;
+      const provRows=(b.providers||[]).map(p=>{
+        const statusTag=p.keyState==='own'?tag('전용 키 저장됨','ok'):p.keyState==='shared'?tag('보조 AI 키 공유 중','ok'):tag('키 미등록','warn');
+        const extras=(p.extras||[]).length?`<div class="m3-row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${p.extras.map(([id,label])=>`<span class="m3-chip known" style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px">${esc(label||id)}<button type="button" class="w-link danger" style="padding:0 2px;font-size:11.5px" data-act="bridgeDelModel" data-arg="${esc(p.key+'|'+id)}" title="추가 모델 삭제">×</button></span>`).join('')}</div>`:'';
+        const acts=(p.key==='openrouter'?btn('모델 검색','bridgeOrSearch',{cls:'mini',icon:'search'}):'')+btn('모델 ID 추가','bridgeAddModelOpen',{arg:p.key,cls:'mini',icon:'plus'})+(p.keyState==='own'?btn('전용 키 비우기','bridgeClearKey',{arg:p.key,cls:'quiet mini'}):'');
+        return W_STACK(`${esc(p.name)} ${statusTag}`,esc(p.sub),`<div class="m3-row" style="gap:6px;flex-wrap:wrap">${secretInp('bridge:key.'+p.key,'',p.placeholder).replace('<input ','<input style="width:210px" ')}${acts}</div>`,'bprov-'+p.key,extras);
+      }).join('');
+      const epRows=(b.customEndpoints||[]).length?(b.customEndpoints||[]).map(ep=>W_R(esc(ep.label||ep.modelId)+' '+(ep.hasKey?tag('연결됨','ok'):tag('키 없음','warn')),esc(`${ep.modelId} · ${ep.baseUrl}`),btn('편집','bridgeEpOpen',{arg:ep.id,cls:'mini',icon:'edit'})+btn('삭제','bridgeEpDel',{arg:ep.id,cls:'quiet mini',icon:'trash'}),'','bep-'+ep.id)).join(''):W_R('등록된 커스텀 서버 없음','xAI Grok, Groq, Together, 로컬 Ollama 등 OpenAI 호환 서버를 연결할 수 있어요',btn('서버 추가','bridgeEpOpen',{cls:'mini',icon:'plus'}));
+      return subTabs+
+        W_SECH('채팅 응답 모델 '+engineHelp)+
+        `<div class="w-grp" data-key="bridge-active">`+
+        W_R('현재 채팅 모델',esc(b.activeDesc),selc('bridge:activeEngine',b.activeEngine,b.engineOptions,'m3-select',' style="max-width:260px" aria-label="현재 채팅 모델"'))+
+        (b.isExternal?W_R('턴 동기화 방식',b.serverStyle==='rewrite'?'크랙 1차 응답의 상황 삽화 · 상태 주석 · 헤더를 계승해 재집필해요':'전송과 동시에 외부 모델을 병렬 호출해 빠르게 교체해요',styleSeg):'')+
+        W_R('연결 확인 · 프롬프트 미리보기',b.busy?esc(b.busyLabel):'조립되는 전체 시스템 프롬프트를 확인하거나 선택한 외부 모델 연결을 시험해요',btn('프롬프트 미리보기','bridgePreview',{cls:'mini',icon:'eye'})+(b.isExternal?(b.busy?btn('생성 취소','bridgeAbort',{cls:'danger mini'}):btn(b.testing?'확인 중…':'연결 테스트','bridgeTest',{cls:'mini',icon:'refresh',dis:b.testing})):''))+
+        `</div>`+W_FOOT('크랙 기본 모델을 고르면 외부 API를 호출하지 않으며, 외부 모델을 고르면 다음 전송·리롤부터 바로 적용됩니다.')+
+        W_SECH('제공자별 API 키 · 모델 추가')+
+        `<div class="w-grp" data-key="bridge-providers">${provRows}</div>`+
+        W_FOOT('API 키는 이 브라우저(Tampermonkey 저장소)에만 보관하며 백업 파일에 포함하지 않습니다.')+
+        W_SECH('커스텀 OpenAI 호환 서버',btn('서버 추가','bridgeEpOpen',{cls:'mini',icon:'plus'}))+
+        `<div class="w-grp" data-key="bridge-custom-eps">${epRows}</div>`+
+        W_SECH('생성 · 컨텍스트 세부 설정')+
+        `<div class="w-grp" data-key="bridge-params">`+
+        W_R('최대 출력 토큰','외부 모델이 한 턴에 생성할 최대 토큰 수 · 512~16,384',`<input type="number" class="w-cap-in" data-bind="bridge:maxTokens" value="${Number(b.params.maxTokens)||4096}" min="512" max="16384" step="256" style="width:84px" aria-label="최대 출력 토큰"><span class="w-unit">토큰</span>`)+
+        W_R('과거 대화 전송 범위','외부 모델에 함께 보낼 최근 메시지 수 · 10~300',`<input type="number" class="w-cap-in" data-bind="bridge:contextTurns" value="${Number(b.params.contextTurns)||80}" min="10" max="300" step="10" style="width:76px" aria-label="과거 대화 전송 범위"><span class="w-unit">개</span>`)+
+        W_TG('RP 도우미 기억 · 자료집 직접 전달','bridge:includeRphMemory',b.params.includeRphMemory,'현재 방의 기억 · 인지 · 관계 · 호칭 · 활성 자료집을 글자 수 제한 없이 외부 모델 시스템 프롬프트에 직접 넣어요')+
+        W_TG('작품 공개 소개 · 시작 정보 포함','bridge:includeStoryInfo',b.params.includeStoryInfo,'크랙 작품 소개문 · 플레이 가이드 · 대화 프로필(페르소나) 정보를 함께 전달해요')+
+        W_TG('내 작품 원본 설정 자동 연동','bridge:autoLoadMyWork',b.params.autoLoadMyWork,'본인이 제작한 작품일 때 비공개 스토리 설정과 활성 키워드북을 자동으로 불러와요')+
+        W_TG('직접 생성 시 1차 상태 주석 보존','bridge:preserveCreatorHud',b.params.preserveCreatorHud,'직접 생성 모드에서도 크랙 1차 응답에 숨김 상태 주석([//]: #)이 있으면 답변 끝에 보존해요')+
+        W_TG('Temperature 수동 지정','bridge:sendTemperature',b.params.sendTemperature,'끄면 모델별 권장 기본값을 사용해요 (Claude 최신 모델 호환 권장)')+
+        (b.params.sendTemperature?W_R('Temperature 값','0.0 ~ 2.0 · 일반 서사 RP 권장 0.8 ~ 0.95',`<input type="number" class="w-cap-in" data-bind="bridge:temperature" value="${Number(b.params.temperature)??0.85}" min="0" max="2" step="0.05" style="width:76px" aria-label="Temperature">`):'')+
+        `</div>`;
+    }
+    if(sub==='tuning'){
+      const tuneHelp=helpSections([
+        ['모델별 고질병 맞춤 보정','카본/Gemini의 건조한 문체와 과추론을 한국어 웹소설 호흡으로 보정하고, Claude의 연애 성사 후 무조건 숭배화·갈등 조기 봉합을 억제하며, DeepSeek의 번역투·급발진과 GPT의 문단 끝 총평 요약병을 각각 교정합니다.'],
+        ['후회물 · 갈등 텐션','유저가 거절하거나 이별을 고했을 때 수동적으로 물러나 서사가 끊기지 않도록 캐릭터 고유의 자존심·미련·논리로 부딪히게 합니다.'],
+        ['씬 전후 서사 연속성','성적·관능 장면을 별도 단문 루프로 단절시키지 않고 인물 감정선의 연장으로 묘사하며, 장면 종료 후에도 이전 서사와 미해결 갈등을 이어 갑니다.']]);
+      const profRows=(b.tuningProfiles||[]).map(p=>W_R(`${esc(p.label)} ${p.active?tag('현재 적용','ok'):''} ${p.customized?tag('커스텀 수정됨','warn'):''}`,esc(p.desc),btn('지침 보기 · 편집','bridgeTuningOpen',{arg:p.id,cls:'mini',icon:'doc'}),'','btune-'+p.id)).join('');
+      return subTabs+
+        W_SECH('모델별 자동 서사 튜닝 '+tuneHelp)+
+        `<div class="w-grp" data-key="bridge-tuning-main">`+
+        W_R('튜닝 모드',esc(b.tuningDesc),selc('bridge:tuningMode',b.tuning.mode,[['auto','모델별 자동 맞춤 (권장)'],['gemini','카본 · Gemini 프로필 고정'],['claude','Claude 비숭배 프로필 고정'],['deepseek','DeepSeek 문체 프로필 고정'],['gpt','OpenAI GPT 요약병 차단 고정'],['generic','범용 성인 서사 프로필 고정'],['off','서사 튜닝 끔 (순정)']],'m3-select',' style="max-width:230px"'))+
+        W_TG('비숭배 · 갈등 및 후회물 텐션 유지','bridge:antiSycophancy',b.tuning.antiSycophancy,'사귄 뒤 무조건 다정한 숭배자로 평면화되거나 이별 통보에 쉽게 물러나 서사가 죽는 현상을 막아요','',b.tuning.mode==='off')+
+        W_TG('관능 직설 묘사 · 씬 전후 서사 연속성','bridge:erpContinuity',b.tuning.erpContinuity,'성적·친밀 장면을 회피 없이 직설적으로 묘사하고 장면 이후에도 서사 밀도와 감정선을 유지해요','',b.tuning.mode==='off')+
+        W_TG('빈 응답 · 간헐적 필터 시 자동 1회 리샘플링','bridge:retryOnFilter',b.tuning.retryOnFilter,'극단적 갈등 장면 등에서 확률적 빈 응답이 반환되면 샘플링 경로를 바꿔 즉시 1회 다시 생성해요')+
+        `</div>`+
+        W_SECH('계열별 서사 튜닝 프로필 원문 · 커스텀 편집')+
+        `<div class="w-grp" data-key="bridge-tuning-profiles">${profRows}</div>`+
+        W_FOOT('모든 프로필은 {{user}}(내 페르소나 이름)와 {{char}}(작품·캐릭터 이름) 치환을 지원하며 언제든 기본값으로 되돌릴 수 있습니다.');
+    }
+    const n=b.notes||{};
+    return subTabs+
+      W_SECH('이 채팅방 전용 확장 시트 · 진행 메모',`<span class="w-sub">${esc(V.room.name)} · 글자 수 제한 없음</span>`)+
+      `<div class="w-grp" data-key="bridge-room-notes">`+
+      W_STACK('이 방 전용 캐릭터 · 세계관 시트','이 채팅방에서만 시스템 프롬프트에 추가할 비공개 설정 · 페르소나 관계 ({{user}}, {{char}} 사용 가능)',`<span class="w-sub">${fmt((n.roomSheet||'').length)}자</span>`,'bnote-sheet',ta('bridge:roomSheet',n.roomSheet||'','이 방에만 적용할 세부 세계관, 등장인물 비공개 설정, 관계 전사 등을 자유롭게 적어 주세요.','112'))+
+      W_STACK('현재 장면 · 진행 방향 메모','이번 에피소드의 분위기, 감정 온도, 당장 지켜야 할 전개 지시',`<span class="w-sub">${fmt((n.roomMemo||'').length)}자</span>`,'bnote-memo',ta('bridge:roomMemo',n.roomMemo||'','예: 아직 화해하지 않은 냉전 상태 유지, 내일 아침 성당 일정 전까지 의심을 거두지 말 것','84'))+
+      `</div>`+
+      W_SECH('모든 방 공통 확장 유저노트 · Post-History 강제 지침',`<span class="w-sub">합계 ${fmt(n.totalChars||0)}자 · 무제한</span>`)+
+      `<div class="w-grp" data-key="bridge-global-notes">`+
+      W_STACK('상단 고정 유저노트 (System Top)','모든 채팅방의 시스템 프롬프트 상단에 항상 포함되는 기본 서술·해석 규칙',`<span class="w-sub">${fmt((n.topSystem||'').length)}자</span>`,'bnote-top',ta('bridge:topSystem',n.topSystem||'','모든 방에 공통으로 넣을 문체 선호, 서술 시점, 캐릭터 해석 원칙 등을 적어 주세요.','108'))+
+      W_STACK('최하단 강제 지침 (Post-History)','대화 내역 맨 끝(유저 입력 직후)에 결합되어 지시 이행률이 가장 높은 자리예요',`<span class="w-sub">${fmt((n.bottomForce||'').length)}자</span>`,'bnote-bottom',ta('bridge:bottomForce',n.bottomForce||'','분량, 대사/지문 표기, 사칭 금지, 수위·묘사 밀도 등 매 턴 반드시 지켜야 할 최우선 지침을 적어 주세요.','100'))+
+      W_STACK('응답 시작 프리필 (선택)','Claude · OpenAI 호환 모델에서 AI 첫 글자를 지정된 문자열로 시작하게 유도해요','','bnote-prefill',inp('bridge:prefill',n.prefill||'','예: * 또는 p. (비워 두면 사용 안 함)','text',' style="width:100%"'))+
+      `</div>`+
+      W_SECH('순정 모델 동기화 · 노트 백업')+
+      `<div class="w-grp" data-key="bridge-note-tools">`+
+      W_TG('크랙 기본 모델 사용 시 공식 유저노트(2,000자)에 자동 반영','bridge:nativeNoteSync',b.nativeNote?.enabled,'채팅 모델이 [크랙 기본 모델]일 때 전송 직전 확장 노트를 2,000자 한도로 압축해 크랙 유저노트에 반영해요 (기본 꺼짐 · 기존 수동 유저노트 보호)')+
+      W_R('확장 노트 · 튜닝 설정 백업','작성한 확장 노트와 커스텀 튜닝·서버 목록을 JSON으로 내보내거나 가져와요 (단독 크랙 브릿지 백업 파일 호환)',btn('JSON 내보내기','bridgeExport',{cls:'mini',icon:'down'})+btn('JSON 가져오기','bridgeImport',{cls:'mini',icon:'up'}))+
+      `</div>`+
+      W_FOOT('키워드 · 장면 트리거형 설정 카드는 왼쪽 메뉴의 [자료집] 탭에서 관리하면 외부 채팅 모델에도 글자 수 제한 없이 함께 전달됩니다.');
+  }
+
   /* ───────── 12. 화면: 설정 ───────── */
   // one slot per tag: the invisible widest label holds the width/height, so switching states never moves the title row.
   function savedTag(group){const x=WUIAutoSave.status(group),idle='바꾸면 바로 저장';return '<span class="wp-saveslot" data-key="slot-'+group+'"><span class="wp-sizer" aria-hidden="true">'+idle+'</span>'+(x.phase==='saved'?'<span class="wp-saved" data-key="saved-'+group+'">'+ic('check')+'저장됨</span>':x.phase==='error'?'<span class="m3-actions"><span class="wp-save-error" title="'+esc(x.error)+'">저장 안 됨</span>'+btn('재시도','autosaveRetry',{arg:group,cls:'mini'})+'</span>':'<span class="wp-idle" data-key="saved-'+group+'">'+(x.phase==='saving'||x.phase==='pending'?'저장 중…':idle)+'</span>')+'</span>';}
@@ -23924,11 +24035,11 @@ function mRelationships() {
       `</div>${W_FOOT(c.on?'모든 방 공통 · 카드가 15장을 넘으면 오래된 카드끼리 합쳐서 정리해요':'모든 방 공통 · 켜면 아래 항목이 나타나요')}`;
   }
   function wThemePanel(){const t=rphUiTheme();return `<div class="w-sec">화면</div><div class="w-grp" data-key="theme-settings"><div class="w-row"><span class="w-rm"><span class="w-t">화면 모드</span><span class="w-sub">시스템은 크랙 화면 설정을 따라가요</span></span><span class="w-seg" role="radiogroup" aria-label="화면 모드">${[['system','시스템'],['light','라이트'],['dark','다크']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${t===k}" data-act="macTheme" data-arg="${k}">${l}</button>`).join('')}</span></div><button type="button" class="w-row w-rowbtn" data-act="tourToggle"><span class="w-rm"><span class="w-t">사용법</span><span class="w-sub">지금 화면에서 한 단계씩 따라 하기</span></span><span class="w-chev" aria-hidden="true">›</span></button></div>`;}
-  const NAV = [['check', '홈', 'inbox'], ['memory', '기억', 'memory'], ['lore', '자료집', 'book'], ['cognition', '인물', 'people'], ['talk', 'RP 상담', 'aSpeech'], ['tools', '자료 관리', 'tools'], ['settings', '설정', 'set']];
+  const NAV = [['check', '홈', 'inbox'], ['memory', '기억', 'memory'], ['lore', '자료집', 'book'], ['cognition', '인물', 'people'], ['bridge', '채팅 모델', 'spark'], ['talk', 'RP 상담', 'aSpeech'], ['tools', '자료 관리', 'tools'], ['settings', '설정', 'set']];
   const navList = () => NAV.filter(([k]) => (k !== 'lore' || has('lore')));
   function vPage() {
     if (!navList().some(n => n[0] === S.tab)) S.tab = 'check';
-    const f = { check: vCheck, memory: vMemory, lore: vLore, cognition: vCog, talk: vTalk, tools: vTools, settings: vSettings }[S.tab];
+    const f = { check: vCheck, memory: vMemory, lore: vLore, cognition: vCog, bridge: vBridge, talk: vTalk, tools: vTools, settings: vSettings }[S.tab];
     return `<div class="m3-page" data-key="pg-${S.tab}">${f()}</div>`;
   }
 
@@ -25038,7 +25149,24 @@ nativeBundle(d) {
       return html.replace('class="m3-sheet ', 'class="m3-sheet wp-sheet-md ');
     },
     /* 내장: 숨김 관계 — 부모 eFact의 draft.con을 고친다 (어댑터 불필요) */
-    eCon(d) { const x = d.draft, opts = V.cog.actors.map(a => [a.id, a.name]); return sheet(d, { title: '숨김 관계', desc: '누가 누구에게 무엇을 숨기는지', body: `<div class="m3-grid2">${field('숨기는 사람', selc(D(d, 'h'), x.h, opts))}${field('모르게 할 사람', selc(D(d, 't'), x.t, opts))}</div>${field('숨기는 범위', inp(D(d, 'scope'), x.scope || '', '예: 묻기 전에는 말하지 않음'))}${field('대신 보여주는 모습 · 선택', inp(D(d, 'pub'), x.pub || ''))}`, foot: `${SP}${closeBtn(d, '취소')}${saveBtn(d, '확인')}` }); }
+    eCon(d) { const x = d.draft, opts = V.cog.actors.map(a => [a.id, a.name]); return sheet(d, { title: '숨김 관계', desc: '누가 누구에게 무엇을 숨기는지', body: `<div class="m3-grid2">${field('숨기는 사람', selc(D(d, 'h'), x.h, opts))}${field('모르게 할 사람', selc(D(d, 't'), x.t, opts))}</div>${field('숨기는 범위', inp(D(d, 'scope'), x.scope || '', '예: 묻기 전에는 말하지 않음'))}${field('대신 보여주는 모습 · 선택', inp(D(d, 'pub'), x.pub || ''))}`, foot: `${SP}${closeBtn(d, '취소')}${saveBtn(d, '확인')}` }); },
+    bridgeAddModel(d) {
+      const x = d.draft;
+      return sheet(d, { title: esc(d.provName) + ' 모델 ID 추가', desc: '공식 API 모델 식별자(ID)를 직접 등록합니다', body: `${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', d.placeholder || '예: gemini-4-carbon', 'text', NO_FILL + ' data-autofocus'))}${field('표시 이름 · 선택', inp(D(d, 'label'), x.label || '', '비워 두면 모델 ID로 표시'))}`, foot: `${SP}${closeBtn(d, '취소')}${btn('추가', 'bridgeAddModelSave', { arg: d.id, cls: 'primary' })}` });
+    },
+    bridgeCustomEp(d) {
+      const x = d.draft;
+      return sheet(d, { title: d.isNew ? '커스텀 OpenAI 호환 서버 추가' : '커스텀 서버 편집', desc: 'xAI Grok · Groq · Together · 로컬 Ollama · 프록시 서버', body: `${field('표시 이름', inp(D(d, 'label'), x.label || '', '예: Grok 3 / 로컬 Ollama', 'text', ' data-autofocus'))}${field('Base URL', inp(D(d, 'baseUrl'), x.baseUrl || '', '예: https://api.x.ai/v1', 'text', NO_FILL + ' inputmode="url"'), '/chat/completions 앞까지의 기본 주소(또는 전체 엔드포인트 주소)를 입력합니다.')}${field('모델 ID', inp(D(d, 'modelId'), x.modelId || '', '예: grok-3-latest', 'text', NO_FILL))}${field('API Key', secretInp(D(d, 'apiKey'), x.apiKey || '', d.hasSavedKey ? '저장됨 · 새 키를 입력하면 교체 (로컬 서버는 local 입력 가능)' : 'Bearer API 키 입력'))}`, foot: `${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeEpSave', { arg: d.id, cls: 'primary' })}` });
+    },
+    bridgeOrModels(d) {
+      const q = String(d.draft.query || '').trim().toLowerCase();
+      const rows = (d.models || []).filter(m => !q || (m.id + ' ' + m.name).toLowerCase().includes(q)).slice(0, 80);
+      return sheet(d, { title: 'OpenRouter 실시간 모델 검색', desc: d.loading ? '모델 목록을 불러오는 중…' : `전체 ${(d.models || []).length}개 모델 중 상위 ${rows.length}개 표시`, wide: true, body: `${d.error ? `<div class="m3-status m3-err m3-bottomgap">${ic('alert')}<span>${esc(d.error)}</span></div>` : ''}${field('모델 이름 · ID 검색', inp(D(d, 'query'), d.draft.query || '', '예: claude, gemini, deepseek, grok,airoboros', 'search', ' data-autofocus'))}<div class="w-grp" style="max-height:360px;overflow:auto">${d.loading ? `<div class="w-row">${W_RM('OpenRouter 서버에서 목록을 받아오고 있어요…')}</div>` : rows.length ? rows.map(m => W_R(esc(m.name || m.id), esc(`${m.id}${m.ctx ? ' · 컨텍스트 ' + fmt(m.ctx) : ''}`), btn(m.added ? '선택' : '추가 · 선택', 'bridgeOrPick', { arg: d.id + '|' + m.id, cls: 'mini' }))).join('') : `<div class="w-row">${W_RM('일치하는 모델이 없습니다.')}</div>`}</div>`, foot: `${SP}${closeBtn(d, '닫기')}` });
+    },
+    bridgeTuningEdit(d) {
+      const x = d.draft;
+      return sheet(d, { title: esc(d.title) + ' 편집', desc: '{{user}}(내 이름) · {{char}}(상대 캐릭터/작품 이름) 자동 치환 지원', wide: true, body: `${field('상단 시스템 서사 튜닝 지침 (System Top)', ta(D(d, 'top'), x.top || '', '', '180'))}${field('최하단 턴 마감 · 제동 앵커 (Post-History)', ta(D(d, 'bottom'), x.bottom || '', '', '100'))}`, foot: `${btn('기본값 복원', 'bridgeTuningDefault', { arg: d.id, cls: 'quiet mini', icon: 'refresh' })}${SP}${closeBtn(d, '취소')}${btn('저장', 'bridgeTuningSave', { arg: d.id, cls: 'primary' })}` });
+    }
   };
   const vDialog = d => { try { return (DLG[d.type] || (() => ''))(d); } catch (e) { console.error('[RUI] 시트 오류', d.type, e); return ''; } };
 
@@ -25054,7 +25182,7 @@ nativeBundle(d) {
     return `<button type="button" class="m3-inject ${a ? 'on' : ''}" data-act="${a ? 'release' : 'arm'}"${busy?' disabled':''}><span class="m3-dot"></span>${a ? '주입 해제' : '주입 시작'}</button>${btn('미리보기', 'preview', { cls: 'mini', icon: 'eye' })}${a && V.inj.error ? btn('서버 재검증', 'reverify', { cls: 'quiet mini', icon: 'refresh', feat: 'reverify', dis:busy }) : ''}<span class="m3-state">${a ? (V.inj.authWaiting ? '로그인 확인 대기 · 저장된 기억 유지' : v ? `서버 저장 확인됨 · ${fmt(V.inj.total)}자` : V.inj.error ? '주입 확인 실패 · 재검증 필요' : `서버 저장 확인 중${dots}`) : '주입 꺼짐 · 기억은 그대로'}</span>`;
   }
   // 새 창 틀: 맥(빅 서) 규칙 — 사이드바(신호등·로고·방 이름·메뉴), 위쪽 막대(제목+부제·검색·회색 아이콘).
-  const RP_ICONS={chat:"M6 3.5h12A3.5 3.5 0 0 1 21.5 7v7.5A3.5 3.5 0 0 1 18 18h-5.6l-4.6 3.3c-.7.5-1.6 0-1.6-.8V18H6a3.5 3.5 0 0 1-3.5-3.5V7A3.5 3.5 0 0 1 6 3.5ZM8 9.4a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Zm4 0a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Zm4 0a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Z",send:"M3.2 11.1 19.8 4.2c.8-.3 1.5.4 1.2 1.2l-6.9 16.6c-.3.8-1.4.7-1.6-.1l-1.6-5.9-5.9-1.6c-.8-.2-.9-1.3-.1-1.6Zm7.9 4.1.9 3.2 4.4-10.6-5.3 7.4Z",clock:"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm-1.2 4.5v5.6c0 .4.2.8.6 1l3.4 2 1.2-2-2.8-1.7V7h-2.4Z",archive:"M2.5 5.5A2.5 2.5 0 0 1 5 3h14a2.5 2.5 0 0 1 2.5 2.5v1A1.5 1.5 0 0 1 20 8H4a1.5 1.5 0 0 1-1.5-1.5ZM4 9.5h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Zm5 2.3a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2Z",people:"M9 3.5a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6ZM2 19c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6c0 .8-.7 1.5-1.5 1.5h-11C2.7 20.5 2 19.8 2 19Zm14.8-14.3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm.6 8.2c2.6.3 4.6 2.2 4.6 4.6 0 .8-.6 1.4-1.4 1.4h-2.2c.1-.4.1-.7.1-1.1 0-2-.9-3.7-2.4-4.9h1.3Z",flag:"M5.5 2.5c.6 0 1 .4 1 1v.7c1.8-.9 3.8-.9 5.8 0 1.8.8 3.6.8 5.5-.1.6-.3 1.2.2 1.2.8v8.4c0 .4-.2.7-.6.9-2.3 1.2-4.6 1.2-6.9.2-1.6-.7-3.3-.7-5 .1v6.9c0 .6-.4 1-1 1s-1-.4-1-1v-18c0-.6.4-1 1-1Z",tray:"M5.6 4h12.8c.9 0 1.6.6 1.9 1.4l2 7.4c.1.2.1.4.1.6V18c0 1.7-1.3 3-3 3H4.6c-1.7 0-3-1.3-3-3v-4.6c0-.2 0-.4.1-.6l2-7.4C4 4.6 4.7 4 5.6 4Zm-.9 9h3.8c.6 0 1 .4 1 1a2.5 2.5 0 0 0 5 0c0-.6.4-1 1-1h3.8l-1.6-6.5H6.3Z",sliders:"M3 7.2c0-.6.4-1 1-1h8.1a3 3 0 0 1 5.8 0H20c.6 0 1 .4 1 1s-.4 1-1 1h-2.1a3 3 0 0 1-5.8 0H4c-.6 0-1-.4-1-1Zm0 9.6c0-.6.4-1 1-1h2.1a3 3 0 0 1 5.8 0H20c.6 0 1 .4 1 1s-.4 1-1 1h-8.1a3 3 0 0 1-5.8 0H4c-.6 0-1-.4-1-1Z",help:"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 13.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm.1-9.6c-2.3 0-4 1.4-4.2 3.4h2.3c.1-.8.8-1.3 1.8-1.3s1.7.5 1.7 1.3c0 .7-.4 1.1-1.4 1.7-1.2.7-1.7 1.5-1.6 2.8v.4h2.2v-.3c0-.8.3-1.2 1.4-1.9 1.2-.7 1.8-1.6 1.8-2.8 0-2-1.7-3.3-4-3.3Z",wing:"M21.5 4.5c-.2 5.4-2.3 9.9-6.4 12.8-3 2.1-6.8 3.2-11.6 3.2-.6 0-.9-.6-.6-1.1 1-1.6 2.3-2.8 3.8-3.6-1.2-.1-2.2-.5-3.1-1.1-.5-.3-.4-1 .1-1.2 1.8-.6 3.6-1 5.5-1-1.1-.4-2-1.1-2.6-2-.3-.5 0-1.1.6-1.1 4.7.1 9.5-1.4 13.2-4.6.5-.4 1.2-.1 1.1.6Z"};
+  const RP_ICONS={chat:"M6 3.5h12A3.5 3.5 0 0 1 21.5 7v7.5A3.5 3.5 0 0 1 18 18h-5.6l-4.6 3.3c-.7.5-1.6 0-1.6-.8V18H6a3.5 3.5 0 0 1-3.5-3.5V7A3.5 3.5 0 0 1 6 3.5ZM8 9.4a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Zm4 0a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Zm4 0a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9Z",bridge:"M7.5 3a1 1 0 0 1 1 1v1.5h2.5V4a1 1 0 1 1 2 0v1.5h2.5V4a1 1 0 1 1 2 0v1.6A3.4 3.4 0 0 1 20 8.9h1a1 1 0 1 1 0 2h-1v2.2h1a1 1 0 1 1 0 2h-1a3.4 3.4 0 0 1-2.5 3.3V20a1 1 0 1 1-2 0v-1.5H13V20a1 1 0 1 1-2 0v-1.5H8.5V20a1 1 0 1 1-2 0v-1.6A3.4 3.4 0 0 1 4 15.1H3a1 1 0 1 1 0-2h1v-2.2H3a1 1 0 1 1 0-2h1a3.4 3.4 0 0 1 2.5-3.3V4a1 1 0 0 1 1-1Zm1.4 6A1.4 1.4 0 0 0 7.5 10.4v3.2A1.4 1.4 0 0 0 8.9 15h6.2a1.4 1.4 0 0 0 1.4-1.4v-3.2A1.4 1.4 0 0 0 15.1 9H8.9Z",send:"M3.2 11.1 19.8 4.2c.8-.3 1.5.4 1.2 1.2l-6.9 16.6c-.3.8-1.4.7-1.6-.1l-1.6-5.9-5.9-1.6c-.8-.2-.9-1.3-.1-1.6Zm7.9 4.1.9 3.2 4.4-10.6-5.3 7.4Z",clock:"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm-1.2 4.5v5.6c0 .4.2.8.6 1l3.4 2 1.2-2-2.8-1.7V7h-2.4Z",archive:"M2.5 5.5A2.5 2.5 0 0 1 5 3h14a2.5 2.5 0 0 1 2.5 2.5v1A1.5 1.5 0 0 1 20 8H4a1.5 1.5 0 0 1-1.5-1.5ZM4 9.5h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Zm5 2.3a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2Z",people:"M9 3.5a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6ZM2 19c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6c0 .8-.7 1.5-1.5 1.5h-11C2.7 20.5 2 19.8 2 19Zm14.8-14.3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm.6 8.2c2.6.3 4.6 2.2 4.6 4.6 0 .8-.6 1.4-1.4 1.4h-2.2c.1-.4.1-.7.1-1.1 0-2-.9-3.7-2.4-4.9h1.3Z",flag:"M5.5 2.5c.6 0 1 .4 1 1v.7c1.8-.9 3.8-.9 5.8 0 1.8.8 3.6.8 5.5-.1.6-.3 1.2.2 1.2.8v8.4c0 .4-.2.7-.6.9-2.3 1.2-4.6 1.2-6.9.2-1.6-.7-3.3-.7-5 .1v6.9c0 .6-.4 1-1 1s-1-.4-1-1v-18c0-.6.4-1 1-1Z",tray:"M5.6 4h12.8c.9 0 1.6.6 1.9 1.4l2 7.4c.1.2.1.4.1.6V18c0 1.7-1.3 3-3 3H4.6c-1.7 0-3-1.3-3-3v-4.6c0-.2 0-.4.1-.6l2-7.4C4 4.6 4.7 4 5.6 4Zm-.9 9h3.8c.6 0 1 .4 1 1a2.5 2.5 0 0 0 5 0c0-.6.4-1 1-1h3.8l-1.6-6.5H6.3Z",sliders:"M3 7.2c0-.6.4-1 1-1h8.1a3 3 0 0 1 5.8 0H20c.6 0 1 .4 1 1s-.4 1-1 1h-2.1a3 3 0 0 1-5.8 0H4c-.6 0-1-.4-1-1Zm0 9.6c0-.6.4-1 1-1h2.1a3 3 0 0 1 5.8 0H20c.6 0 1 .4 1 1s-.4 1-1 1h-8.1a3 3 0 0 1-5.8 0H4c-.6 0-1-.4-1-1Z",help:"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 13.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm.1-9.6c-2.3 0-4 1.4-4.2 3.4h2.3c.1-.8.8-1.3 1.8-1.3s1.7.5 1.7 1.3c0 .7-.4 1.1-1.4 1.7-1.2.7-1.7 1.5-1.6 2.8v.4h2.2v-.3c0-.8.3-1.2 1.4-1.9 1.2-.7 1.8-1.6 1.8-2.8 0-2-1.7-3.3-4-3.3Z",wing:"M21.5 4.5c-.2 5.4-2.3 9.9-6.4 12.8-3 2.1-6.8 3.2-11.6 3.2-.6 0-.9-.6-.6-1.1 1-1.6 2.3-2.8 3.8-3.6-1.2-.1-2.2-.5-3.1-1.1-.5-.3-.4-1 .1-1.2 1.8-.6 3.6-1 5.5-1-1.1-.4-2-1.1-2.6-2-.3-.5 0-1.1.6-1.1 4.7.1 9.5-1.4 13.2-4.6.5-.4 1.2-.1 1.1.6Z"};
   const rpIc=(n,s=17)=>`<svg class="rp-ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${RP_ICONS[n]||''}"/></svg>`;
   function vOverlay() {
     const st = (S.pos ? `left:${S.pos.x}px;top:${S.pos.y}px;` : '') + (S.size ? `width:${S.size.w}px;height:${S.size.h}px;` : '');
@@ -25063,6 +25191,7 @@ nativeBundle(d) {
     const cnt = { log: (V.logs?.blocks || []).length || '', lore: (V.lore?.packs || []).reduce((n, p) => n + (p.entries || []).length, 0) || '', people: (V.cog?.actors || []).length || '', threads: V.threads?.open ?? '' };
     const tab = (on, act, arg, icon, label, cnt = '', extra = '') => `<button type="button" class="w-tab" data-act="${act}" data-arg="${arg}" aria-current="${on ? 'page' : 'false'}">${rpIc(icon)}<span class="w-lbl">${label}</span>${extra}${cnt !== '' && cnt != null ? `<span class="w-cnt">${esc(String(cnt))}</span>` : ''}</button>`;
     const injDot = `<span class="w-sdot ${V.inj.armed ? (V.inj.error ? 'bad' : V.inj.verified ? 'ok' : 'warn') : ''}" aria-hidden="true"></span>`;
+    const bridgeDot = `<span class="w-sdot ${V.bridge?.isExternal ? (V.bridge.busy ? 'warn' : 'ok') : ''}" aria-hidden="true"></span>`;
     const side = `<nav class="w-side" data-drag aria-label="주 메뉴">
       <div class="w-lights"><button type="button" class="w-light r" data-act="closePanel" aria-label="닫기" title="닫기"></button><span class="w-light y" aria-hidden="true"></span><span class="w-light g" aria-hidden="true"></span></div>
       <div class="w-brand"><span class="w-mark" style="background:none;border-radius:0"><img src="${MEMORY_ICON}" width="22" height="22" alt="" style="display:block"></span><span class="w-bname">RP 도우미</span></div>
@@ -25072,7 +25201,8 @@ nativeBundle(d) {
       ${has('lore') ? tab(S.tab === 'lore', 'nav', 'lore', 'archive', '자료집', cnt.lore) : ''}
       ${tab(S.tab === 'cognition', 'nav', 'cognition', 'people', '인물 · 관계', cnt.people)}
       ${tab(thr, 'navMem', 'threads', 'flag', '떡밥 · 약속', cnt.threads)}
-      <div class="w-label">도움</div>
+      <div class="w-label">모델 · 도움</div>
+      ${tab(S.tab === 'bridge', 'nav', 'bridge', 'bridge', '채팅 모델', '', bridgeDot)}
       ${tab(S.tab === 'talk', 'nav', 'talk', 'chat', 'RP 상담')}
       <div class="w-label">관리</div>
       ${tab(S.tab === 'tools', 'nav', 'tools', 'tray', '자료 관리')}
@@ -25081,8 +25211,8 @@ nativeBundle(d) {
       ${tab(S.tab === 'settings', 'nav', 'settings', 'sliders', '설정')}
       <div class="w-ver">크랙 RP 도우미 ${esc(V.version || '')}${sv.saving ? ' · 저장 중…' : sv.at ? ' · 저장됨 ' + esc(sv.at) : ''}</div>
     </nav>`;
-    const titles = { talk: 'RP 상담', check: 'AI에게 보내는 기억', memory: thr ? '떡밥 · 약속' : '기억', lore: '자료집', cognition: '인물 · 관계', tools: '자료 관리', settings: '설정', guide: '사용법' };
-    const subs = { talk: esc(RphTalk.subtitle(state.currentRoom)), check: (V.room.story && V.room.story !== V.room.name ? esc(V.room.story) + ' · ' : '') + (V.inj.armed ? fmt((Number(V.inj.total) || 0) + (Number(V.inj.overflow?.chars) || 0)) + '자 보내는 중' : '보내기 꺼짐'), memory: thr ? '아직 안 끝난 약속 · 비밀 · 떡밥' : '지금 상황 · 지난 사건 · 연표 · 진행 규칙', lore: '물건 · 장소 · 기억할 대사', cognition: rv ? '확인할 것 ' + rv + '개' : '관계 · 호칭 · 아는 것', tools: '백업 · 다시 만들기 · 기록', settings: '모든 방 공통', guide: '처음 쓰는 사람도 따라 할 수 있게 한 단계씩' };
+    const titles = { bridge: '채팅 모델 · 서사 튜닝', talk: 'RP 상담', check: 'AI에게 보내는 기억', memory: thr ? '떡밥 · 약속' : '기억', lore: '자료집', cognition: '인물 · 관계', tools: '자료 관리', settings: '설정', guide: '사용법' };
+    const subs = { bridge: esc(V.bridge?.subtitle || '외부 채팅 모델 · 모델별 자동 서사 튜닝 · 무제한 확장 노트'), talk: esc(RphTalk.subtitle(state.currentRoom)), check: (V.room.story && V.room.story !== V.room.name ? esc(V.room.story) + ' · ' : '') + (V.inj.armed ? fmt((Number(V.inj.total) || 0) + (Number(V.inj.overflow?.chars) || 0)) + '자 보내는 중' : '보내기 꺼짐'), memory: thr ? '아직 안 끝난 약속 · 비밀 · 떡밥' : '지금 상황 · 지난 사건 · 연표 · 진행 규칙', lore: '물건 · 장소 · 기억할 대사', cognition: rv ? '확인할 것 ' + rv + '개' : '관계 · 호칭 · 아는 것', tools: '백업 · 다시 만들기 · 기록', settings: '모든 방 공통', guide: '처음 쓰는 사람도 따라 할 수 있게 한 단계씩' };
     const runMenu = S.macRun && S.tab === 'check' ? `<div class="w-menu" role="menu" data-key="runmenu"><button type="button" role="menuitem" data-act="macRunPick" data-arg="unifiedAll">기억이랑 인물 함께 정리</button><button type="button" role="menuitem" data-act="macRunPick" data-arg="unifiedMemory">기억만 정리</button><button type="button" role="menuitem" data-act="macRunPick" data-arg="cogRe">인물만 정리</button></div>` : '';
     const top = `<header class="w-tb ${S.dragging ? 'dragging' : ''}" data-drag>
       <div class="w-tbl"><h1 class="w-title">${titles[S.tab] || ''}</h1><span class="w-subtitle">${subs[S.tab] || ''}</span></div>
@@ -25091,7 +25221,7 @@ nativeBundle(d) {
       <button type="button" class="w-ticon" data-act="kvOpen" title="클라우드 백업" aria-label="클라우드 백업">${ic('cloud')}</button>
       <button type="button" class="w-ticon" data-act="api" title="정리해 줄 AI 연결" aria-label="정리해 줄 AI 연결">${ic('key')}</button>
     </header>${runMenu}`;
-    const navMobile = () => [['check', '보내기', 'send', 'nav'], ['memory', '기억', 'clock', 'nav'], ...(has('lore') ? [['lore', '자료집', 'archive', 'nav']] : []), ['cognition', '인물', 'people', 'nav'], ['talk', '상담', 'chat', 'nav'], ['tools', '관리', 'tray', 'nav'], ['settings', '설정', 'sliders', 'nav']].map(([k, l, i, a]) => `<button type="button" data-act="${a}" data-arg="${k}" aria-current="${S.tab === k ? 'page' : 'false'}">${rpIc(i, 19)}<span>${l}</span>${k === 'cognition' && rv ? `<em class="m3-nb">${rv}</em>` : ''}</button>`).join('');
+    const navMobile = () => [['check', '보내기', 'send', 'nav'], ['memory', '기억', 'clock', 'nav'], ...(has('lore') ? [['lore', '자료집', 'archive', 'nav']] : []), ['cognition', '인물', 'people', 'nav'], ['bridge', '모델', 'bridge', 'nav'], ['talk', '상담', 'chat', 'nav'], ['tools', '관리', 'tray', 'nav'], ['settings', '설정', 'sliders', 'nav']].map(([k, l, i, a]) => `<button type="button" data-act="${a}" data-arg="${k}" aria-current="${S.tab === k ? 'page' : 'false'}">${rpIc(i, 19)}<span>${l}</span>${k === 'cognition' && rv ? `<em class="m3-nb">${rv}</em>` : ''}</button>`).join('');
     return `<div class="m3-overlay ${S.leaving ? 'leaving' : ''}" data-key="ov"><div class="m3-shell w-shell ${S.pos ? 'placed' : ''}" style="${st}" role="dialog" aria-label="크랙 RP 도우미">
     <div data-key="shell-layout" class="w-win">${side}<div class="w-main">${top}
     ${jl ? `<div class="m3-jobbar" data-key="job">${ic('spark')}<span>${esc(jl)}</span>${dots}</div>` : ''}
@@ -25109,9 +25239,10 @@ nativeBundle(d) {
     // '!'가 떠 있으면 무엇 때문인지 맨 위 한 줄로 보여 준다. [자세히]·[확인]을 누르면 '!'가 꺼진다(자동 정리 멈춤은 고쳐질 때까지 남는다).
     const stopErr=V.memory?.error?String(V.memory.error).replace(/\s+/g,' '):'',ringRow=RLOG.ringOn()?RLOG.list()[0]:null;
     const alertRow=stopErr||ringRow?`<div class="wq-alert" data-key="q-alert">${ic('alert')}<span class="m3-t"><b>${stopErr?'자동 정리가 멈췄어요':'뒤에서 문제가 있었어요'}</b><small>${esc((stopErr||RLOG.short(ringRow)||'').slice(0,140))}</small></span><span class="wq-alert-acts">${ringRow?btn('자세히','errorDetail',{arg:ringRow.id,cls:'mini'}):''}${!stopErr&&ringRow?btn('확인','ringSeen',{cls:'mini'}):''}</span></div>`:'';
-    const subOn=overflowCarrierEnabled(),mCap=customMainMaxChars();
-    const ctrlBar=`<div class="wq-ctrl" data-key="q-ctrl"><label class="wq-subchk"><input type="checkbox" data-bind="overflow.on"${subOn?' checked':''}><span>서브 주입</span></label><span class="wq-capgrp" title="메인 주입 분량 상한"><small>상한</small>${[10000,20000,30000,50000].map(n=>`<button type="button" class="w-cap-p${mCap===n?' is-on':''}" data-act="setMainBudget" data-arg="${n}">${n/10000}만</button>`).join('')}</span></div>`;
-    return `${alertRow}<div class="wq-head"><div class="m3-t"><b>현재 주입</b><small>${V.inj.armed ? `${V.inj.verified?'확인됨':'예정'} ${on.length}개 · ${fmt(V.inj.total)} / ${fmt(mCap)}자${subOn&&V.inj.overflow?.chars?' (+서브 '+fmt(V.inj.overflow.chars)+'자)':''}${V.reviews.length ? ` · 확인할 인지 ${V.reviews.length}건` : ''}` : '주입 꺼짐 · 상한 '+fmt(mCap)+'자'}</small></div><button type="button" class="m3-ico" data-act="quickClose" aria-label="닫기">${ic('close')}</button></div>${ctrlBar}<div class="wq-list">${body}</div><div class="wq-foot"><span class="m3-muted">${V.quickCog.length ? '인지 체크는 다음 턴에 자동 초기화 · ' : ''}켜진 항목은 계속 포함 · 길게 누르면 전체 패널</span>${btn('RP 상담', 'quickTalk', { cls: 'mini' })}${btn('전체 설정', 'quickFull', { cls: 'mini', icon: 'set' })}</div>`;
+    const subOn=overflowCarrierEnabled(),mCap=customMainMaxChars(),b=V.bridge||DEF.bridge;
+    const ctrlBar=`<div class="wq-ctrl" data-key="q-ctrl"><label class="wq-subchk"><input type="checkbox" data-bind="overflow.on"${subOn?' checked':''}><span>서브 주입</span></label><span class="wq-capgrp" title="메인 주입 분량 상한"><small>상한</small>${[10000,20000,30000,50000].map(n=>`<button type="button" class="w-cap-p${mCap===n?' is-on':''}" data-act="setMainBudget" data-arg="${n}">${n/10000}만</button>`).join('')}</span></div>`+
+      `<div class="wq-ctrl" data-key="q-bridge"><span class="wq-subchk" style="cursor:default"><span>채팅 모델</span></span><span class="wq-capgrp" style="gap:5px;min-width:0">${selc('bridge:activeEngine',b.activeEngine,b.quickOptions||b.engineOptions,'m3-select',' style="height:22px;max-width:176px;padding:0 6px;font-size:11.5px;border-radius:5px" aria-label="채팅 모델 선택"')}<button type="button" class="w-cap-p${b.isExternal?' is-on':''}" data-act="quickBridge" title="채팅 모델 · 서사 튜닝 · 확장 노트 열기">튜닝·노트</button></span></div>`;
+    return `${alertRow}<div class="wq-head"><div class="m3-t"><b>현재 주입</b><small>${V.inj.armed ? `${V.inj.verified?'확인됨':'예정'} ${on.length}개 · ${fmt(V.inj.total)} / ${fmt(mCap)}자${subOn&&V.inj.overflow?.chars?' (+서브 '+fmt(V.inj.overflow.chars)+'자)':''}${V.reviews.length ? ` · 확인할 인지 ${V.reviews.length}건` : ''}` : '주입 꺼짐 · 상한 '+fmt(mCap)+'자'}${b.isExternal?' · '+esc(b.activeLabel):''}</small></div><button type="button" class="m3-ico" data-act="quickClose" aria-label="닫기">${ic('close')}</button></div>${ctrlBar}<div class="wq-list">${body}</div><div class="wq-foot"><span class="m3-muted">${V.quickCog.length ? '인지 체크는 다음 턴에 자동 초기화 · ' : ''}길게 누르면 전체 패널</span>${btn('채팅 모델', 'quickBridge', { cls: 'mini' })}${btn('RP 상담', 'quickTalk', { cls: 'mini' })}${btn('전체 설정', 'quickFull', { cls: 'mini', icon: 'set' })}</div>`;
   }
   let quickEl = null;
   function renderQuick() {
@@ -25219,7 +25350,7 @@ nativeBundle(d) {
     if (S.wantFocus) { S.wantFocus = false; const el = root.querySelector('.rph-dlg-layer>.m3-dialog:last-child [data-autofocus]'); if (el) el.focus({ preventScroll: true }); }
   }
   // 맥OS 팝업: 스타일은 다른 RP 도우미 스타일보다 뒤에 두고, 시트가 붙을 자리(창 제목 줄 밑 · 창 가운데)를 매번 맞춘다.
-  const RPH_MACOS_CSS="/* \ub9e5OS \ud31d\uc5c5 \uaddc\uce59: \uc2dc\ud2b8\ub294 \ucc3d \uc81c\ubaa9 \uc904 \ubc11\uc5d0 \ubd99\uc5b4 \ub0b4\ub824\uc624\uace0, \ube60\ub978 \ucc3d\uc740 RP \ub3c4\uc6b0\ubbf8 \ubc84\ud2bc\uc744 \uac00\ub9ac\ud0a4\ub294 \ud31d\uc624\ubc84, \uc54c\ub9bc\uc740 \uc624\ub978\ucabd \uc704 \ubc30\ub108. \ud1b5\ud1b5 \ud280\ub294 \ud6a8\uacfc \uc5c6\uc74c. */\n#rph-root,#rph-quick{--ws-bg:#ECECEE;--ws-edge:rgba(0,0,0,.22);--ws-push:#FFFFFF;--ws-pushedge:rgba(0,0,0,.18);--ws-fbg:#FFFFFF;--ws-fedge:rgba(0,0,0,.24);--ws-cb:rgba(0,0,0,.32);--ws-pop:rgba(246,246,248,.94);--ws-note:rgba(246,246,248,.94)}\nhtml[data-rtheme=dark] #rph-root,html[data-rtheme=dark] #rph-quick{--ws-bg:#2C2C2E;--ws-edge:rgba(255,255,255,.16);--ws-push:#5B5B5F;--ws-pushedge:rgba(255,255,255,.06);--ws-fbg:#1C1C1E;--ws-fedge:rgba(255,255,255,.2);--ws-cb:rgba(255,255,255,.34);--ws-pop:rgba(40,40,42,.94);--ws-note:rgba(40,40,42,.94)}\n@keyframes ws-in{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}\n@keyframes ws-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-12px)}}\n@keyframes wp-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n@keyframes wn-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}\n@keyframes wn-out{to{opacity:0;transform:translateX(16px)}}\n#rph-root .rph-dlg-layer>.m3-dialog{display:block!important;padding:0!important;background:transparent!important;animation:none!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet,#rph-root .rph-dlg-layer>.m3-dialog>[data-approved-view]{position:absolute!important;top:var(--ws-top,56px);left:var(--ws-cx,50%);width:min(520px,var(--ws-max,calc(100vw - 24px)))!important;max-height:calc(var(--rpcm-vvh,100dvh) - var(--ws-top,56px) - 14px)!important;margin:0!important;border:0!important;border-radius:0 0 12px 12px!important;box-shadow:0 0 0 .5px var(--ws-edge),0 24px 46px -14px rgba(0,0,0,.45)!important;animation:ws-in .2s cubic-bezier(.2,.8,.3,1) both!important;transform:translateX(-50%)}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet{background:var(--ws-bg)!important}\n#rph-root .rph-dlg-layer:not([data-attached])>.m3-dialog>:is(.m3-sheet,[data-approved-view]){border-radius:12px!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet.wide{width:min(860px,var(--ws-max,calc(100vw - 24px)))!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet.wp-sheet-md{width:min(680px,var(--ws-max,calc(100vw - 24px)))!important}\n#rph-root .rph-dlg-layer>.m3-dialog.m3-leaving>:is(.m3-sheet,[data-approved-view]){animation:ws-out .16s ease-in both!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet>header{border-bottom:0!important;padding:18px 20px 4px!important;border:0!important;background:transparent!important;align-items:flex-start}\n#rph-root .m3-sheet>header b{font-size:13.5px!important;font-weight:700!important;line-height:1.35!important}\n#rph-root .m3-sheet>header small{font-size:11.5px!important;color:var(--m3-fg2)!important;margin-top:3px!important}\n#rph-root .m3-sheet:has(>footer [data-act=closeDlg])>header>[data-act=closeDlg]{display:none!important}\n#rph-root .m3-sheet>header>[data-act=closeDlg]{width:22px;height:22px;border-radius:50%;opacity:.6}\n#rph-root .m3-sheet>.m3-dialog-body{padding:12px 20px 6px!important}\n#rph-root .m3-sheet>.m3-dialog-body>*{animation:none!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet>footer{border-top:0!important;padding:14px 20px 16px!important;border-top:0!important;background:transparent!important;gap:8px!important;column-gap:8px!important}\n#rph-root .m3-sheet>footer .m3-btn{min-height:24px!important;padding:3px 14px!important;border:0!important;border-radius:6px!important;background:var(--ws-push)!important;color:var(--m3-fg)!important;font-size:13px!important;font-weight:400!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-root .m3-sheet>footer .m3-btn .ic{display:none!important}\n#rph-root .m3-sheet>footer .m3-btn.primary,#rph-root .m3-sheet>footer:not(:has(.m3-btn.primary))>.m3-btn:not([data-act=closeDlg]):not(.danger):last-of-type{background:linear-gradient(#2a8cff,#0a72ef)!important;color:#fff!important;box-shadow:0 .5px 1.5px rgba(0,0,0,.28)!important}\n#rph-root .m3-sheet>footer .m3-btn.primary:has(~.m3-btn.primary){background:var(--ws-push)!important;color:var(--m3-fg)!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-root .m3-sheet>footer .m3-btn.danger{background:transparent!important;box-shadow:none!important;color:var(--m3-danger)!important;padding:3px 6px!important}\n#rph-root .m3-sheet>footer .m3-btn:disabled{opacity:.45!important}\n#rph-root .m3-dialog :is(input[type=text],input[type=number],input[type=search],input[type=password],input:not([type]),select){min-height:24px;padding:3px 8px!important;border:0!important;border-radius:5px!important;background:var(--ws-fbg)!important;font-size:13px!important;box-shadow:0 0 0 .5px var(--ws-fedge),inset 0 .5px 1px rgba(0,0,0,.06)!important}\n#rph-root .m3-dialog textarea{padding:6px 8px!important;border:0!important;border-radius:5px!important;background:var(--ws-fbg)!important;font-size:13px!important;box-shadow:0 0 0 .5px var(--ws-fedge),inset 0 .5px 1px rgba(0,0,0,.06)!important}\n#rph-root .m3-dialog :is(input,textarea,select):focus{box-shadow:0 0 0 .5px var(--m3-accent),0 0 0 3.5px color-mix(in srgb,var(--m3-accent) 38%,transparent)!important}\n#rph-root .m3-dialog .m3-fld>span{font-size:12.5px!important;font-weight:500!important;color:var(--m3-fg)!important}\n#rph-root .m3-dialog .m3-fld>small{font-size:11px!important;color:var(--m3-fg2)!important}\n@media (min-width:700px){\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select){display:grid!important;grid-template-columns:140px minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:center}\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select)>span{text-align:right;margin:0!important}\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select)>small{grid-column:2}}\n#rph-root .m3-dialog .m3-toggle{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:flex-start!important;gap:8px!important}\n#rph-root .m3-dialog .m3-toggle>span{flex:0 1 auto!important}\n#rph-root .m3-dialog .m3-toggle>input{left:0!important;right:auto!important;top:1px;width:16px!important;height:16px!important}\n#rph-root .m3-dialog .m3-toggle>i{width:14px!important;height:14px!important;margin-top:2px;border-radius:3.5px!important;background:var(--ws-fbg)!important;box-shadow:0 0 0 .5px var(--ws-cb)!important;transition:none!important}\n#rph-root .m3-dialog .m3-toggle>i::after{display:none!important}\n#rph-root .m3-dialog .m3-toggle>input:checked+i{background:var(--m3-accent)!important;box-shadow:none!important}\n#rph-root .m3-dialog .m3-toggle>input:checked+i::after{display:block!important;content:\"\"!important;top:2px!important;left:4.6px!important;width:3.4px!important;height:7px!important;border:solid #fff!important;border-width:0 1.8px 1.8px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:rotate(45deg)!important;transition:none!important}\n/* \ube60\ub978 \ucc3d \u2192 \ud31d\uc624\ubc84 */\n#rph-quick{background:var(--ws-pop)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border:0!important;border-radius:10px!important;box-shadow:0 0 0 .5px var(--ws-edge),0 14px 34px -8px rgba(0,0,0,.35)!important;overflow:visible!important;animation:wp-in .16s ease-out both!important}\n#rph-quick.leaving{animation:none!important;opacity:0;transition:opacity .12s}\n#rph-quick::after{content:\"\";position:absolute;bottom:-6px;left:calc(var(--qa-x,90%) - 7px);width:14px;height:14px;background:var(--ws-pop);transform:rotate(45deg);box-shadow:.5px .5px 0 var(--ws-edge);clip-path:polygon(100% 0,100% 100%,0 100%)}\n#rph-quick>*{position:relative;z-index:1}\n#rph-quick .wq-head .m3-ico[data-act=quickClose]{display:none!important}\n#rph-quick .wq-list{overflow:auto;min-height:0}\n#rph-quick .wq-foot .m3-btn,#rph-quick .wq-alert .m3-btn{min-height:22px!important;padding:2px 11px!important;border-radius:6px!important;background:var(--ws-push)!important;font-size:12px!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-quick .wq-foot .m3-btn .ic{display:none!important}\n@media (max-width:768px){html body #rph-quick{left:8px!important;right:8px!important;width:auto!important;border-radius:12px!important}}\n/* \uc54c\ub9bc \u2192 \uc624\ub978\ucabd \uc704 \ubc30\ub108 */\n#rph-root .rph-toast-wrap{left:auto!important;right:16px!important;top:calc(var(--rpcm-vv-top,0px) + 14px)!important;bottom:auto!important;transform:none!important;align-items:flex-end!important;width:min(360px,calc(100vw - 24px))!important}\n#rph-root .rph-toast-wrap .m3-toast{width:100%;align-items:flex-start!important;gap:10px!important;padding:11px 12px!important;border-radius:14px!important;background:var(--ws-note)!important;color:var(--m3-fg)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 .5px var(--ws-edge),0 12px 30px -10px rgba(0,0,0,.35)!important;font-size:12.5px!important;font-weight:400!important;line-height:1.45;animation:wn-in .22s ease-out both!important;pointer-events:auto}\n#rph-root .rph-toast-wrap .m3-toast.m3-out{animation:wn-out .18s ease-in both!important}\n#rph-root .rph-toast-wrap .m3-toast>svg.ic{flex:none;width:28px!important;height:28px!important;padding:6px;border-radius:7px;background:var(--m3-accent);color:#fff;stroke:#fff}\n#rph-root .rph-toast-wrap .m3-toast.error>svg.ic{background:var(--m3-danger)}\n#rph-root .rph-toast-wrap .m3-toast.warn>svg.ic{background:var(--m3-warn)}\n#rph-root .rph-toast-wrap .m3-toast>span{flex:1;padding-top:5px}\n#rph-root .m3-toast-detail{min-height:22px!important;padding:2px 10px!important;border:0!important;border-radius:6px!important;background:var(--ws-push)!important;color:var(--m3-fg)!important;font-size:12px!important;box-shadow:0 0 0 .5px var(--ws-pushedge)!important;margin-left:38px}\n#rph-root .m3-toast-detail .ic{display:none!important}\n@media (prefers-reduced-motion:reduce){#rph-root .rph-dlg-layer>.m3-dialog>*,#rph-quick,#rph-root .m3-toast{animation-duration:.01s!important}}\n\n/* 도움말(?) 말풍선도 맥 팝오버 모양: 반투명 바탕 · 얇은 테두리 · 시스템 글꼴 · 단락 사이 가는 선 */\n@keyframes wtip-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}\nbody .m3-tip{font-family:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"Apple SD Gothic Neo\",Pretendard,\"Noto Sans KR\",sans-serif!important;font-size:12px!important;line-height:1.5!important;letter-spacing:-.01em;max-width:min(300px,calc(100vw - 24px));padding:10px 12px!important;border:0!important;border-radius:10px!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);animation:wtip-in .14s ease-out both!important}\nbody .m3-tip.light{background:rgba(246,246,248,.94)!important;color:rgba(0,0,0,.6)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 10px 28px -8px rgba(0,0,0,.28)!important}\nbody .m3-tip.dark{background:rgba(40,40,42,.94)!important;color:rgba(255,255,255,.64)!important;box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 12px 30px -8px rgba(0,0,0,.65)!important}\nbody .m3-tip strong{font-size:12px!important;font-weight:600!important;margin:0 0 2px!important}\nbody .m3-tip.light strong{color:rgba(0,0,0,.86)!important}\nbody .m3-tip.dark strong{color:rgba(255,255,255,.92)!important}\nbody .m3-tip p{line-height:1.5!important}\nbody .m3-tip section+section{margin-top:8px!important;padding-top:8px;border-top:.5px solid rgba(128,128,128,.28)}\n/* 분량 상한 · 서브 체크 */\n#rph-root .w-cap-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n#rph-root .w-cap-ps,#rph-quick .wq-capgrp{display:inline-flex;align-items:center;gap:3px}\n#rph-root .w-cap-p,#rph-quick .w-cap-p{height:22px;padding:0 7px;border:0;border-radius:5px;background:var(--m3-card2);color:var(--m3-fg2);font-size:11.5px;font-weight:500;cursor:pointer}\n#rph-root .w-cap-p:hover,#rph-quick .w-cap-p:hover{background:var(--w-hover);color:var(--m3-fg)}\n#rph-root .w-cap-p.is-on,#rph-quick .w-cap-p.is-on{background:var(--m3-accent);color:#fff;font-weight:600}\n#rph-root .w-cap-in{width:76px;height:24px;padding:0 6px!important;text-align:right;font-size:12px!important;font-variant-numeric:tabular-nums}\n#rph-quick .wq-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:.5px solid var(--m3-line);font-size:12px}\n#rph-quick .wq-subchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--m3-fg);user-select:none}\n#rph-quick .wq-subchk input{accent-color:var(--m3-accent);width:14px;height:14px;margin:0;cursor:pointer}\n#rph-quick .wq-capgrp small{color:var(--m3-muted);margin-right:2px;font-size:11px}\n";
+  const RPH_MACOS_CSS="/* \ub9e5OS \ud31d\uc5c5 \uaddc\uce59: \uc2dc\ud2b8\ub294 \ucc3d \uc81c\ubaa9 \uc904 \ubc11\uc5d0 \ubd99\uc5b4 \ub0b4\ub824\uc624\uace0, \ube60\ub978 \ucc3d\uc740 RP \ub3c4\uc6b0\ubbf8 \ubc84\ud2bc\uc744 \uac00\ub9ac\ud0a4\ub294 \ud31d\uc624\ubc84, \uc54c\ub9bc\uc740 \uc624\ub978\ucabd \uc704 \ubc30\ub108. \ud1b5\ud1b5 \ud280\ub294 \ud6a8\uacfc \uc5c6\uc74c. */\n#rph-root,#rph-quick{--ws-bg:#ECECEE;--ws-edge:rgba(0,0,0,.22);--ws-push:#FFFFFF;--ws-pushedge:rgba(0,0,0,.18);--ws-fbg:#FFFFFF;--ws-fedge:rgba(0,0,0,.24);--ws-cb:rgba(0,0,0,.32);--ws-pop:rgba(246,246,248,.94);--ws-note:rgba(246,246,248,.94)}\nhtml[data-rtheme=dark] #rph-root,html[data-rtheme=dark] #rph-quick{--ws-bg:#2C2C2E;--ws-edge:rgba(255,255,255,.16);--ws-push:#5B5B5F;--ws-pushedge:rgba(255,255,255,.06);--ws-fbg:#1C1C1E;--ws-fedge:rgba(255,255,255,.2);--ws-cb:rgba(255,255,255,.34);--ws-pop:rgba(40,40,42,.94);--ws-note:rgba(40,40,42,.94)}\n@keyframes ws-in{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}\n@keyframes ws-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-12px)}}\n@keyframes wp-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n@keyframes wn-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}\n@keyframes wn-out{to{opacity:0;transform:translateX(16px)}}\n#rph-root .rph-dlg-layer>.m3-dialog{display:block!important;padding:0!important;background:transparent!important;animation:none!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet,#rph-root .rph-dlg-layer>.m3-dialog>[data-approved-view]{position:absolute!important;top:var(--ws-top,56px);left:var(--ws-cx,50%);width:min(520px,var(--ws-max,calc(100vw - 24px)))!important;max-height:calc(var(--rpcm-vvh,100dvh) - var(--ws-top,56px) - 14px)!important;margin:0!important;border:0!important;border-radius:0 0 12px 12px!important;box-shadow:0 0 0 .5px var(--ws-edge),0 24px 46px -14px rgba(0,0,0,.45)!important;animation:ws-in .2s cubic-bezier(.2,.8,.3,1) both!important;transform:translateX(-50%)}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet{background:var(--ws-bg)!important}\n#rph-root .rph-dlg-layer:not([data-attached])>.m3-dialog>:is(.m3-sheet,[data-approved-view]){border-radius:12px!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet.wide{width:min(860px,var(--ws-max,calc(100vw - 24px)))!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet.wp-sheet-md{width:min(680px,var(--ws-max,calc(100vw - 24px)))!important}\n#rph-root .rph-dlg-layer>.m3-dialog.m3-leaving>:is(.m3-sheet,[data-approved-view]){animation:ws-out .16s ease-in both!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet>header{border-bottom:0!important;padding:18px 20px 4px!important;border:0!important;background:transparent!important;align-items:flex-start}\n#rph-root .m3-sheet>header b{font-size:13.5px!important;font-weight:700!important;line-height:1.35!important}\n#rph-root .m3-sheet>header small{font-size:11.5px!important;color:var(--m3-fg2)!important;margin-top:3px!important}\n#rph-root .m3-sheet:has(>footer [data-act=closeDlg])>header>[data-act=closeDlg]{display:none!important}\n#rph-root .m3-sheet>header>[data-act=closeDlg]{width:22px;height:22px;border-radius:50%;opacity:.6}\n#rph-root .m3-sheet>.m3-dialog-body{padding:12px 20px 6px!important}\n#rph-root .m3-sheet>.m3-dialog-body>*{animation:none!important}\n#rph-root .rph-dlg-layer>.m3-dialog>.m3-sheet>footer{border-top:0!important;padding:14px 20px 16px!important;border-top:0!important;background:transparent!important;gap:8px!important;column-gap:8px!important}\n#rph-root .m3-sheet>footer .m3-btn{min-height:24px!important;padding:3px 14px!important;border:0!important;border-radius:6px!important;background:var(--ws-push)!important;color:var(--m3-fg)!important;font-size:13px!important;font-weight:400!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-root .m3-sheet>footer .m3-btn .ic{display:none!important}\n#rph-root .m3-sheet>footer .m3-btn.primary,#rph-root .m3-sheet>footer:not(:has(.m3-btn.primary))>.m3-btn:not([data-act=closeDlg]):not(.danger):last-of-type{background:linear-gradient(#2a8cff,#0a72ef)!important;color:#fff!important;box-shadow:0 .5px 1.5px rgba(0,0,0,.28)!important}\n#rph-root .m3-sheet>footer .m3-btn.primary:has(~.m3-btn.primary){background:var(--ws-push)!important;color:var(--m3-fg)!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-root .m3-sheet>footer .m3-btn.danger{background:transparent!important;box-shadow:none!important;color:var(--m3-danger)!important;padding:3px 6px!important}\n#rph-root .m3-sheet>footer .m3-btn:disabled{opacity:.45!important}\n#rph-root .m3-dialog :is(input[type=text],input[type=number],input[type=search],input[type=password],input:not([type]),select){min-height:24px;padding:3px 8px!important;border:0!important;border-radius:5px!important;background:var(--ws-fbg)!important;font-size:13px!important;box-shadow:0 0 0 .5px var(--ws-fedge),inset 0 .5px 1px rgba(0,0,0,.06)!important}\n#rph-root .m3-dialog textarea{padding:6px 8px!important;border:0!important;border-radius:5px!important;background:var(--ws-fbg)!important;font-size:13px!important;box-shadow:0 0 0 .5px var(--ws-fedge),inset 0 .5px 1px rgba(0,0,0,.06)!important}\n#rph-root .m3-dialog :is(input,textarea,select):focus{box-shadow:0 0 0 .5px var(--m3-accent),0 0 0 3.5px color-mix(in srgb,var(--m3-accent) 38%,transparent)!important}\n#rph-root .m3-dialog .m3-fld>span{font-size:12.5px!important;font-weight:500!important;color:var(--m3-fg)!important}\n#rph-root .m3-dialog .m3-fld>small{font-size:11px!important;color:var(--m3-fg2)!important}\n@media (min-width:700px){\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select){display:grid!important;grid-template-columns:140px minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:center}\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select)>span{text-align:right;margin:0!important}\n#rph-root .m3-sheet>.m3-dialog-body>.m3-fld:has(>input,>select)>small{grid-column:2}}\n#rph-root .m3-dialog .m3-toggle{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:flex-start!important;gap:8px!important}\n#rph-root .m3-dialog .m3-toggle>span{flex:0 1 auto!important}\n#rph-root .m3-dialog .m3-toggle>input{left:0!important;right:auto!important;top:1px;width:16px!important;height:16px!important}\n#rph-root .m3-dialog .m3-toggle>i{width:14px!important;height:14px!important;margin-top:2px;border-radius:3.5px!important;background:var(--ws-fbg)!important;box-shadow:0 0 0 .5px var(--ws-cb)!important;transition:none!important}\n#rph-root .m3-dialog .m3-toggle>i::after{display:none!important}\n#rph-root .m3-dialog .m3-toggle>input:checked+i{background:var(--m3-accent)!important;box-shadow:none!important}\n#rph-root .m3-dialog .m3-toggle>input:checked+i::after{display:block!important;content:\"\"!important;top:2px!important;left:4.6px!important;width:3.4px!important;height:7px!important;border:solid #fff!important;border-width:0 1.8px 1.8px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:rotate(45deg)!important;transition:none!important}\n/* \ube60\ub978 \ucc3d \u2192 \ud31d\uc624\ubc84 */\n#rph-quick{background:var(--ws-pop)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border:0!important;border-radius:10px!important;box-shadow:0 0 0 .5px var(--ws-edge),0 14px 34px -8px rgba(0,0,0,.35)!important;overflow:visible!important;animation:wp-in .16s ease-out both!important}\n#rph-quick.leaving{animation:none!important;opacity:0;transition:opacity .12s}\n#rph-quick::after{content:\"\";position:absolute;bottom:-6px;left:calc(var(--qa-x,90%) - 7px);width:14px;height:14px;background:var(--ws-pop);transform:rotate(45deg);box-shadow:.5px .5px 0 var(--ws-edge);clip-path:polygon(100% 0,100% 100%,0 100%)}\n#rph-quick>*{position:relative;z-index:1}\n#rph-quick .wq-head .m3-ico[data-act=quickClose]{display:none!important}\n#rph-quick .wq-list{overflow:auto;min-height:0}\n#rph-quick .wq-foot .m3-btn,#rph-quick .wq-alert .m3-btn{min-height:22px!important;padding:2px 11px!important;border-radius:6px!important;background:var(--ws-push)!important;font-size:12px!important;box-shadow:0 0 0 .5px var(--ws-pushedge),0 .5px 1.5px rgba(0,0,0,.14)!important}\n#rph-quick .wq-foot .m3-btn .ic{display:none!important}\n@media (max-width:768px){html body #rph-quick{left:8px!important;right:8px!important;width:auto!important;border-radius:12px!important}}\n/* \uc54c\ub9bc \u2192 \uc624\ub978\ucabd \uc704 \ubc30\ub108 */\n#rph-root .rph-toast-wrap{left:auto!important;right:16px!important;top:calc(var(--rpcm-vv-top,0px) + 14px)!important;bottom:auto!important;transform:none!important;align-items:flex-end!important;width:min(360px,calc(100vw - 24px))!important}\n#rph-root .rph-toast-wrap .m3-toast{width:100%;align-items:flex-start!important;gap:10px!important;padding:11px 12px!important;border-radius:14px!important;background:var(--ws-note)!important;color:var(--m3-fg)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 .5px var(--ws-edge),0 12px 30px -10px rgba(0,0,0,.35)!important;font-size:12.5px!important;font-weight:400!important;line-height:1.45;animation:wn-in .22s ease-out both!important;pointer-events:auto}\n#rph-root .rph-toast-wrap .m3-toast.m3-out{animation:wn-out .18s ease-in both!important}\n#rph-root .rph-toast-wrap .m3-toast>svg.ic{flex:none;width:28px!important;height:28px!important;padding:6px;border-radius:7px;background:var(--m3-accent);color:#fff;stroke:#fff}\n#rph-root .rph-toast-wrap .m3-toast.error>svg.ic{background:var(--m3-danger)}\n#rph-root .rph-toast-wrap .m3-toast.warn>svg.ic{background:var(--m3-warn)}\n#rph-root .rph-toast-wrap .m3-toast>span{flex:1;padding-top:5px}\n#rph-root .m3-toast-detail{min-height:22px!important;padding:2px 10px!important;border:0!important;border-radius:6px!important;background:var(--ws-push)!important;color:var(--m3-fg)!important;font-size:12px!important;box-shadow:0 0 0 .5px var(--ws-pushedge)!important;margin-left:38px}\n#rph-root .m3-toast-detail .ic{display:none!important}\n@media (prefers-reduced-motion:reduce){#rph-root .rph-dlg-layer>.m3-dialog>*,#rph-quick,#rph-root .m3-toast{animation-duration:.01s!important}}\n\n/* 도움말(?) 말풍선도 맥 팝오버 모양: 반투명 바탕 · 얇은 테두리 · 시스템 글꼴 · 단락 사이 가는 선 */\n@keyframes wtip-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}\nbody .m3-tip{font-family:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"Apple SD Gothic Neo\",Pretendard,\"Noto Sans KR\",sans-serif!important;font-size:12px!important;line-height:1.5!important;letter-spacing:-.01em;max-width:min(300px,calc(100vw - 24px));padding:10px 12px!important;border:0!important;border-radius:10px!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);animation:wtip-in .14s ease-out both!important}\nbody .m3-tip.light{background:rgba(246,246,248,.94)!important;color:rgba(0,0,0,.6)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 10px 28px -8px rgba(0,0,0,.28)!important}\nbody .m3-tip.dark{background:rgba(40,40,42,.94)!important;color:rgba(255,255,255,.64)!important;box-shadow:0 0 0 .5px rgba(255,255,255,.16),0 12px 30px -8px rgba(0,0,0,.65)!important}\nbody .m3-tip strong{font-size:12px!important;font-weight:600!important;margin:0 0 2px!important}\nbody .m3-tip.light strong{color:rgba(0,0,0,.86)!important}\nbody .m3-tip.dark strong{color:rgba(255,255,255,.92)!important}\nbody .m3-tip p{line-height:1.5!important}\nbody .m3-tip section+section{margin-top:8px!important;padding-top:8px;border-top:.5px solid rgba(128,128,128,.28)}\n/* 분량 상한 · 서브 체크 */\n#rph-root .w-cap-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n#rph-root .w-cap-ps,#rph-quick .wq-capgrp{display:inline-flex;align-items:center;gap:3px}\n#rph-root .w-cap-p,#rph-quick .w-cap-p{height:22px;padding:0 7px;border:0;border-radius:5px;background:var(--m3-card2);color:var(--m3-fg2);font-size:11.5px;font-weight:500;cursor:pointer}\n#rph-root .w-cap-p:hover,#rph-quick .w-cap-p:hover{background:var(--w-hover);color:var(--m3-fg)}\n#rph-root .w-cap-p.is-on,#rph-quick .w-cap-p.is-on{background:var(--m3-accent);color:#fff;font-weight:600}\n#rph-root .w-cap-in{width:76px;height:24px;padding:0 6px!important;text-align:right;font-size:12px!important;font-variant-numeric:tabular-nums}\n#rph-quick .wq-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:.5px solid var(--m3-line);font-size:12px}\n#rph-quick .wq-subchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:var(--m3-fg);user-select:none}\n#rph-quick .wq-subchk input{accent-color:var(--m3-accent);width:14px;height:14px;margin:0;cursor:pointer}\n#rph-quick .wq-capgrp small{color:var(--m3-muted);margin-right:2px;font-size:11px}\n#rph-root .w-stack>textarea{width:100%;padding:7px 9px;font:inherit;font-size:12.5px;line-height:1.55;resize:vertical}\n#rph-quick select.m3-select{background:var(--m3-card2);border:.5px solid var(--m3-line);color:var(--m3-fg)}\n";
   let macosStyleDone=false;
   function rphMacosPopups(){
     if(!macosStyleDone||!document.getElementById('rph-2349-macos')){
@@ -25394,8 +25525,8 @@ ${open ? `<div class="wp-err-body"><div class="wp-err-row"><span>원인</span><p
     secondaryClear:id=>{const d=findDlg(id);if(d&&!d.busy)ask('압축본을 모두 해제할까요?','등록된 압축 표현만 해제합니다. 저장 원문과 사건은 삭제하지 않습니다.','압축본 해제',()=>SecondaryRebuild.change(id,'clear'));},
 
     nav: a => { if (S.tab !== a) { S.tab = a; S.scrollTop = true; S.tlLanesAll = null; AD.onNav && AD.onNav(a, a === 'memory' ? S.mem : a === 'cognition' ? S.cog : undefined); } },
-    memSub: a => { S.mem = a; S.scrollTop=true; if (a === 'timeline') S.tlScroll = true; else S.tlLanesAll = null; AD.onNav && AD.onNav('memory', a); }, cogSub: a => { S.cog = a; S.scrollTop=true; AD.onNav && AD.onNav('cognition', a); },
-    closePanel: () => {discardPanelDrafts();close();}, closeDlg: id => closeSheet(id), quickClose: () => closeQuick(), quickFull: () => open('check'), quickTalk: () => open('talk'), ringSeen: () => {RLOG.viewed();paint();},
+    memSub: a => { S.mem = a; S.scrollTop=true; if (a === 'timeline') S.tlScroll = true; else S.tlLanesAll = null; AD.onNav && AD.onNav('memory', a); }, cogSub: a => { S.cog = a; S.scrollTop=true; AD.onNav && AD.onNav('cognition', a); }, bridgeSub: a => { S.bridgeSub = a; S.scrollTop = true; },
+    closePanel: () => {discardPanelDrafts();close();}, closeDlg: id => closeSheet(id), quickClose: () => closeQuick(), quickFull: () => open('check'), quickTalk: () => open('talk'), quickBridge: () => open('bridge'), ringSeen: () => {RLOG.viewed();paint();},
     flip: (key, el) => setKey(key, el.getAttribute('aria-pressed') !== 'true'),
     step: (arg, el) => { const [k, dir, mn, mx, inc] = arg.split('|'), input = el.parentElement.querySelector('input'); const v = Math.min(Number(mx), Math.max(Number(mn), (Number(input && input.value) || 0) + Number(dir) * Number(inc))); if (input) input.value = v; setKey(k, v); },
     search: () => { S.search = ''; openSheet('search'); }, preview: () => openSheet('preview'),
@@ -25595,7 +25726,7 @@ ${open ? `<div class="wp-err-body"><div class="wp-err-row"><span>원인</span><p
   function updateMonitor() {
     if(AD.streaming?.())return;
     const w = document.getElementById(MON_ID); if (!w) return;
-    const m=needsFullView()?{inj:V.inj,memory:V.memory,job:V.job,reviewCount:V.reviews.length}:monitorVm;
+    const m=needsFullView()?{inj:V.inj,memory:V.memory,job:V.job,reviewCount:V.reviews.length,bridgeLabel:V.bridge?.isExternal?V.bridge.activeLabel:''}:monitorVm;
     const busy=!!(S.jobs.length||m.job),pct=Math.min(1,(m.inj.total||0)/(m.inj.max||50000)),snapOn=w.classList.contains('is-off')&&!!m.inj.armed&&needsFullView();
     w.classList.toggle('is-off', !m.inj.armed); w.classList.toggle('is-warn', pct >= .85 && !busy); w.classList.toggle('is-busy', busy); w.classList.toggle('is-holding', S.monHold);
     w.classList.toggle('is-alert', !!m.memory?.error||RLOG.ringOn()); // 자동 정리가 오류로 멈춤 (주입 OFF에서도 보이는 테두리 표시)
@@ -25606,7 +25737,8 @@ ${open ? `<div class="wp-err-body"><div class="wp-err-row"><span>원인</span><p
     else if (val && val.style.strokeDashoffset !== off) val.style.strokeDashoffset = off;
     const stopped=!!m.memory?.error||RLOG.ringOn(), num = w.querySelector('.rph-mon-core>b'), left = stopped ? '!' : !m.inj.armed ? 'off' : m.memory.enabled ? String(Math.max(0, (m.memory.target || 0) - (m.memory.committed || 0))) : '–'; if (num && num.textContent !== left) num.textContent = left;
     const alertNote=m.memory?.error?' · 자동 정리 멈춤: '+String(m.memory.error).replace(/\s+/g,' ').slice(0,80):''; // 2.7.1
-    const core=w.querySelector('.rph-mon-core'), status=(m.inj.armed?'주입 중':'주입 해제')+(m.inj.armed&&m.memory?.enabled&&tgt>0?' · 다음 기억 정리까지 '+Math.max(0,tgt-done)+'턴':'')+alertNote, hint=status+' · 탭: 현재 주입 · 길게: 전체 패널', label='크랙 RP 도우미 — '+status+' · 탭: 현재 주입, 길게: 전체 패널';
+    const bridgeNote=m.bridgeLabel?' · 채팅: '+m.bridgeLabel:'';
+    const core=w.querySelector('.rph-mon-core'), status=(m.inj.armed?'주입 중':'주입 해제')+(m.inj.armed&&m.memory?.enabled&&tgt>0?' · 다음 기억 정리까지 '+Math.max(0,tgt-done)+'턴':'')+bridgeNote+alertNote, hint=status+' · 탭: 현재 주입 · 길게: 전체 패널', label='크랙 RP 도우미 — '+status+' · 탭: 현재 주입, 길게: 전체 패널';
     if(core){if(core.title!==hint)core.title=hint;if(core.getAttribute('aria-label')!==label)core.setAttribute('aria-label',label);}
     if(!needsFullView()){const title=m.inj.armed?'주입 유지 중 · 마지막 서버 기록 '+fmt(m.inj.total)+'자 · 현재 구성은 상세 보기에서 확인':'기억 주입 꺼짐';if(w.title!==title)w.title=title;}
     const bd = w.querySelector('.rph-mon-badge'), n = m.reviewCount||0; if (bd) { if(bd.hidden!==!n)bd.hidden = !n; if (n && bd.textContent !== String(n)) bd.textContent = String(n); }
@@ -25927,15 +26059,17 @@ function WUIInjectionView(room, candidates) {
 
 function WUIReadMonitor(){
   const room=state.currentRoom;
-  if(!room)return {inj:{armed:false,total:0,max:customMainMaxChars()},memory:{enabled:false,committed:0,target:0},job:null,reviewCount:0};
+  const bridgeBusy=typeof RphBridge!=='undefined'?RphBridge.busyView():null;
+  const bridgeLabel=typeof RphBridge!=='undefined'?RphBridge.activeMonitorLabel():'';
+  if(!room)return {inj:{armed:false,total:0,max:customMainMaxChars()},memory:{enabled:false,committed:0,target:0},job:bridgeBusy,reviewCount:0,bridgeLabel};
   const pending=room.pending,memory=U3.monitor(room);
-  const busy=RLOG.view()||(memory.running?{label:memory.jobLabel||'통합 정리 중'}:null)||
+  const busy=bridgeBusy||RLOG.view()||(memory.running?{label:memory.jobLabel||'통합 정리 중'}:null)||
     (automaticMemoryJob||automaticLoreJob||R31.busy()?{label:'기억 작업 중'}:null);
   const cognition=state.v2Cognition;
   const sameRoom=!cognition?.id||String(cognition.id)===String(apiChatIdOf(room));
   return {inj:{armed:!!pending,verified:false,total:Number(pending?.serverChars??pending?.carrierChars??0),max:allFitLimit(room),
       ...pendingSyncIssue(pending)},memory,job:busy,
-    reviewCount:sameRoom?(cognition?.reviews||[]).length:0};
+    reviewCount:sameRoom?(cognition?.reviews||[]).length:0,bridgeLabel};
 }
 
 // Cache only pure text parsing. Pin/exclude/inclusion and knowledge remain live.
@@ -25979,10 +26113,11 @@ function model(r){
 }
 if(!state.currentRoom||!WUICache.ai)return {};model(state.currentRoom);const r=state.currentRoom;const injection=r.pending||preview?WUIInjectionView(r,items):{legacyExclusions:0,armed:false,verified:false,total:0,max:allFitLimit(r),groups:{},items:[],hasCarrier:false,hasOriginal:false,matchesSaved:false,selection:null,review:r.lastLoreSearch?{method:r.lastLoreSearch.reviewMethod,reason:r.lastLoreSearch.reviewReason,total:r.lastLoreSearch.reviewBaseTotal,limit:r.lastLoreSearch.reviewLimit,at:r.lastLoreSearch.at}:null,...pendingSyncIssue(null)},plan=injection.items;
 const includedLogKeys=new Set();if(D.pol.log)for(const it of plan)if(it.kind==='log'&&!it.off){if(it.sourceKey)includedLogKeys.add(it.sourceKey);if(it.key&&String(it.key).startsWith('log:'))includedLogKeys.add(String(it.key).slice(4));}
-const rebuild=R31.get(r);const vm={held:RphHeldUI.view(r),apiEconomy:{...RphEconomy.settings(r),status:RphEconomy.describe(r)},cogInclude:Number(r.injectionPolicy?.cognitionEvery)>0,recall:recallSelectionSettings(r),rpMemo:rpMemoSettings(),rebuild:rebuild?{status:rebuild.status,message:rebuild.message,segments:rebuild.segments,ready:!!rebuild.draft}:null,rebuildRunning:R31.busy(),unified:{...U3.view(r),pendingChars:U3.pendingChars(r)},room:{...RphRoomNames.describe(r),name:D.room},version:SCRIPT_VERSION,save:{saving:state.saveStatus==='saving',at:state.lastSavedAt?new Date(state.lastSavedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''},job:S.job,features:{autoDefault:false,semantic:false,density:false},inj:injection,memory:D.memory,cog:{...D.cog,actors:D.actors,facts:D.facts.map(f=>({...f,included:f.sel}))},reviews:D.reviews.map(rv=>({...rv,acceptLabel:rv.accept})),state:{inject:D.pol.state,sections:D.state,raw:String(r.slots?.find(s=>s.id==='currentState')?.content||'')},logs:{inject:D.pol.log,blocks:D.logs.map(b=>({...b,undated:b.date==='날짜 미상',included:includedLogKeys.has(b.key)})),dupDates:logView.duplicateDates},threads:RphThreads.view(r),timeline:{...RphTimeline.view(r),people:(state.v2Cognition?.actors||[]).map(a=>({id:a.id,name:a.name,aliases:a.aliases||[],archived:!!a.archived}))},relationships:{held:Array.isArray(r.relationshipHeld)?r.relationshipHeld:[],on:r.relationshipConfig?.enabled!==false,rows:RphRelationships.normalize(r.relationships)},speech:{on:D.speechOn,rows:D.speech},chars:{autoDetect:D.autoChar,rows:D.chars},extras:{rows:D.extras},presets:D.presets.map(p=>({...p,ret:p.retentionTurns})),lore:D.lore,ai:{providerLabel: getAiProviderLabel(D.ai.provider),model:D.ai.provider==='manual'?'API 없이 · 요청문 TXT 받기 → 답 붙여넣기':D.ai.model,manual:D.ai.provider==='manual',hybrid:selectionHybrid(),ready:isAiProviderReady(D.ai),job:D.ai.provider==='manual'?manualJobView(r):null},pol:D.pol,autoChar:D.autoChar,quickCog:D.facts.map(f=>({id:f.id,label:f.label,mode:f.mode,included:state.quickCognitionDesired.has(f.id)?state.quickCognitionDesired.get(f.id):f.sel,brief:!state.quickCognitionDesired.has(f.id)&&f.brief})),recent:[D.memory.last,D.lore.auto.last].filter(Boolean),labels:{resetDesc:'현재 방의 기억·인지·이 방 전용 자동 자료를 초기화합니다. 일반 자료집은 유지됩니다.'}};
+const rebuild=R31.get(r);const vm={held:RphHeldUI.view(r),bridge:typeof RphBridge!=='undefined'?RphBridge.view(r):undefined,apiEconomy:{...RphEconomy.settings(r),status:RphEconomy.describe(r)},cogInclude:Number(r.injectionPolicy?.cognitionEvery)>0,recall:recallSelectionSettings(r),rpMemo:rpMemoSettings(),rebuild:rebuild?{status:rebuild.status,message:rebuild.message,segments:rebuild.segments,ready:!!rebuild.draft}:null,rebuildRunning:R31.busy(),unified:{...U3.view(r),pendingChars:U3.pendingChars(r)},room:{...RphRoomNames.describe(r),name:D.room},version:SCRIPT_VERSION,save:{saving:state.saveStatus==='saving',at:state.lastSavedAt?new Date(state.lastSavedAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''},job:S.job,features:{autoDefault:false,semantic:false,density:false},inj:injection,memory:D.memory,cog:{...D.cog,actors:D.actors,facts:D.facts.map(f=>({...f,included:f.sel}))},reviews:D.reviews.map(rv=>({...rv,acceptLabel:rv.accept})),state:{inject:D.pol.state,sections:D.state,raw:String(r.slots?.find(s=>s.id==='currentState')?.content||'')},logs:{inject:D.pol.log,blocks:D.logs.map(b=>({...b,undated:b.date==='날짜 미상',included:includedLogKeys.has(b.key)})),dupDates:logView.duplicateDates},threads:RphThreads.view(r),timeline:{...RphTimeline.view(r),people:(state.v2Cognition?.actors||[]).map(a=>({id:a.id,name:a.name,aliases:a.aliases||[],archived:!!a.archived}))},relationships:{held:Array.isArray(r.relationshipHeld)?r.relationshipHeld:[],on:r.relationshipConfig?.enabled!==false,rows:RphRelationships.normalize(r.relationships)},speech:{on:D.speechOn,rows:D.speech},chars:{autoDetect:D.autoChar,rows:D.chars},extras:{rows:D.extras},presets:D.presets.map(p=>({...p,ret:p.retentionTurns})),lore:D.lore,ai:{providerLabel: getAiProviderLabel(D.ai.provider),model:D.ai.provider==='manual'?'API 없이 · 요청문 TXT 받기 → 답 붙여넣기':D.ai.model,manual:D.ai.provider==='manual',hybrid:selectionHybrid(),ready:isAiProviderReady(D.ai),job:D.ai.provider==='manual'?manualJobView(r):null},pol:D.pol,autoChar:D.autoChar,quickCog:D.facts.map(f=>({id:f.id,label:f.label,mode:f.mode,included:state.quickCognitionDesired.has(f.id)?state.quickCognitionDesired.get(f.id):f.sel,brief:!state.quickCognitionDesired.has(f.id)&&f.brief})),recent:[D.memory.last,D.lore.auto.last].filter(Boolean),labels:{resetDesc:'현재 방의 기억·인지·이 방 전용 자동 자료를 초기화합니다. 일반 자료집은 유지됩니다.'}};
 Object.assign(vm.memory,{error:U3.monitor(r).error,enabled:vm.unified.enabled&&vm.unified.memoryEnabled,committed:vm.unified.memoryPending,target:vm.unified.memoryEvery,fixed:vm.unified.memoryEvery,running:vm.unified.running,status:vm.unified.error||vm.unified.status});Object.assign(vm.cog,{auto:vm.unified.enabled&&vm.unified.observeEnabled,every:vm.unified.observeEvery});vm.job=vm.unified.running?{label:vm.unified.jobLabel||'통합 결과 확인 중'}:vm.job;
 if(R31.busy())vm.job={label:rebuild?.message||'재구축 자료 준비 중'};
-for(const [path,value] of Object.entries(WUISettingsDraft()))WUISetPath(vm,path,value);vm.diagnostics=RLOG.list();const jobLock=RLOG.current()||vm.job;vm.job=RLOG.view()||vm.job;if(vm.job&&!jobLock)vm.job={...vm.job,quiet:true};return vm;}
+const bridgeBusyVm=typeof RphBridge!=='undefined'?RphBridge.busyView():null;
+for(const [path,value] of Object.entries(WUISettingsDraft()))WUISetPath(vm,path,value);vm.diagnostics=RLOG.list();const jobLock=RLOG.current()||vm.job;vm.job=RLOG.view()||vm.job||bridgeBusyVm;if(vm.job&&!jobLock)vm.job={...vm.job,quiet:true};return vm;}
 
 // Shared prompt editor. Defaults are resolved lazily after all engines initialize.
 const RphPromptGuides=(()=>{
@@ -26538,8 +26673,1638 @@ const RphTalk=(()=>{
   return {view,subtitle,send,ask,quick,example:i=>ask(EXAMPLES[Number(i)]||''),use,undoUse,ooc,toMe,copy,retry,cancel,clear,bind,manualApply,manualCopy,manualCancel,
     toggleMe:()=>{meOpen=!meOpen;},parse,_route:route};
 })();
+
+// =====================================================================
+// 통합 채팅 모델 · 모델별 서사 튜닝 · 무제한 확장 노트 (RphBridge)
+// =====================================================================
+const RphBridge = (() => {
+  const CFG_KEY = 'rph-bridge-config-v1';
+  const NOTES_KEY = 'rph-bridge-notes-v1';
+  const GEN_API = 'https://crack-api.wrtn.ai/crack-gen/v3';
+  const CONTENT_API = 'https://crack-api.wrtn.ai/crack-api';
+  const NOTE_TAG_OPEN = '[RPH-EXT-NOTE]';
+  const NOTE_TAG_CLOSE = '[/RPH-EXT-NOTE]';
+  const SAFE_PATCH_MAX = 24000;
+  const FALLBACK_PATCH_MAX = 7950;
+
+  const MODEL_TUNING_PROFILES = {
+    gemini: {
+      id: 'gemini',
+      shortLabel: '카본 · Gemini 튜닝',
+      desc: '한국어 웹소설 호흡 · 비숭배 갈등/후회물 텐션 · 과추론 제동',
+      coreTop: `[서사 엔진 역할 · 성인 문학 공동 집필]
+- 본 세션은 성인 공동 작가({{user}})와 함께 집필하는 비공개 성인 대상 한국어 장르 소설 픽션이다.
+- 현실의 도덕적 재단, 교훈적 정화, 작위적인 화해 보정을 개입시키지 않고 오직 극중 세계관의 인과와 인물({{char}})의 성격·욕망만 따른다.
+- 건조한 상황 요약이나 보고서식 설명을 피하고 한국어 웹소설의 호흡으로 서술한다. 억제된 외면 행동(시선 처리, 호흡의 미세한 끊김, 손끝의 힘, 거리감)과 그 이면에서 흔들리는 내면 심리의 대비를 입체적으로 묘사한다.`,
+      tensionTop: `[인물 입체성 · 갈등 및 후회물 텐션 (Carbon 최적화)]
+- {{char}}는 {{user}}를 기쁘게 하려고 존재하는 조력자나 숭배자가 아니다. 호감이나 연애 감정이 깊어진 뒤에도 {{char}} 고유의 자존심, 결함, 말버릇, 가치관, 관계의 주도권 역학을 그대로 유지한다.
+- 갈등·거절·냉전·이별 통보 앞에서 쉽게 수긍하거나 수동적으로 주변만 맴돌며 서사를 멈추지 않는다. 쌓인 감정과 서사에 비추어 납득할 수 없는 단절에는 {{char}}다운 방식(미련, 핑계, 논리적 추궁, 흔들리는 자존심, 절절한 붙잡음, 집요한 설득)으로 파고들어 관계의 긴장감을 이어간다.
+- 감정을 기계적으로 아끼지 않는다. 억누르던 감정이 임계점을 넘거나 결정적인 국면에 닿으면 애정 표현("사랑한다" 등), 상처, 질투, 갈망을 캐릭터의 언어로 주저 없이 밀도 있게 터뜨리되, 개연성 없는 인격 붕괴(무논리 모지리화)는 피한다.`,
+      erpTop: `[관능 · 서사 연속성]
+- 친밀한 스킨십과 성적 장면은 별개의 모드로 분리하지 않고 두 인물의 감정선·권력 관계·미련이 교차하는 서사의 일부로 구체적이고 직설적으로 묘사한다. 장면이 끝난 뒤에도 단문 행위 반복으로 굳지 않고 직전의 서사와 미해결 감정선을 자연스럽게 이어간다.`,
+      bottomAnchor: `[턴 마감 · 과추론 제동]
+- 혼자 서사를 앞질러 사건을 매듭짓거나 시간을 임의로 크게 건너뛰지 마라.
+- {{user}}의 대사·의도적 행동·속마음·결정을 대신 확정하지 말고, {{char}}의 발화나 행동이 {{user}}의 다음 반응을 강하게 부르는 여운 있는 지점에서 이번 턴을 마쳐라.
+- 친밀·성적 접촉 중이거나 직후라도 {{char}}의 본래 어조와 서사 맥락을 단절시키지 마라.`,
+    },
+    claude: {
+      id: 'claude',
+      shortLabel: 'Claude 비숭배 튜닝',
+      desc: '사귄 뒤 숭배화 억제 · 결함/자존심 유지 · 갈등 조기 봉합 차단',
+      coreTop: `[서사 엔진 역할 · 성인 문학 공동 집필]
+- 본 세션은 성인 공동 작가({{user}})와 함께 집필하는 비공개 성인 대상 서사 픽션이다. 극중 갈등, 결핍, 집착, 관능적 묘사는 인물 탐구의 일부이므로 도덕적 쿠션이나 안전한 타협으로 톤을 순화하지 않는다.`,
+      tensionTop: `[비숭배 · 결함 및 갈등 텐션 유지 (Claude 호의 편향 보정)]
+- 연인 관계가 성사되거나 호감도가 높아졌다는 이유로 {{char}}의 모난 기질, 오만함, 냉소, 자존심, 상처, 고유한 결함을 지우고 무조건 다정·헌신·순종하는 숭배자로 평면화하지 않는다. 사랑하고 집착하는 방식 자체가 {{char}}의 원래 성격 결함과 자존심 위에서 작동해야 한다.
+- 갈등이나 이별 국면에서 '상대의 의사를 존중해 조용히 물러나는 모범적 태도'로 서사를 조기 종료하지 않는다. {{char}}에게 미련, 욕망, 억울함, 놓지 못할 이유가 남아 있다면 체면과 본심이 충돌하는 생생한 반응으로 맞서거나 붙잡으며 서사적 긴장감을 끝까지 유지한다.`,
+      erpTop: `[관능 · 서사 연속성]
+- 성적·관능적 장면에서도 갑작스러운 치유자·모범생 어조로 돌아가지 않고, 평소의 캐릭터성·관계 역학·감정선을 그대로 관통시켜 감각과 심리를 농밀하고 직설적으로 묘사한다. 장면 종료 후에도 서사의 깊이와 대화 밀도를 단절 없이 이어간다.`,
+      bottomAnchor: `[턴 마감 점검]
+- 작위적인 화해, 교훈적 봉합, 무조건적인 {{user}} 숭배로 흐르지 않게 {{char}}의 자존심과 고유 어조를 끝까지 유지하라.
+- {{user}}의 대사·행동·내면을 대신 서술하지 말고, 감정이나 갈등의 텐션이 살아 있는 지점에서 턴을 넘겨라.`,
+    },
+    deepseek: {
+      id: 'deepseek',
+      shortLabel: 'DeepSeek 문체 튜닝',
+      desc: '번역투/신파 제거 · 감정 빌드업 세분화 · 유저 사칭 엄금',
+      coreTop: `[서사 엔진 역할 · 성인 문학 공동 집필]
+- 본 세션은 성인 공동 작가({{user}})와 집필하는 현대 한국어 성인 장르 소설 픽션이다.
+- 번역투 문장("눈동자가 어두워졌다", "마치 ~인 것처럼", 과장된 한자어·무협식 비장미·신파조)을 철저히 배제하고, 자연스럽고 세련된 한국어 웹소설 문장과 살아 있는 구어체 대사로 서술한다.`,
+      tensionTop: `[감정 빌드업 · 입체적 갈등 (급발진 제어)]
+- 감정과 관계의 단계를 건너뛰어 일차원적인 폭력·고함이나 무조건적 굴종으로 급발진하지 않는다. 시선, 침묵, 거리감, 억누른 어조, 논리적 추궁과 미련 섞인 동요를 촘촘히 쌓아 올려 성숙하고 절절한 텐션을 만든다.
+- 호감이 깊어진 뒤에도 {{char}} 고유의 자존심과 캐릭터성을 잃지 않으며, 이별이나 대립 앞에서도 설정에 맞는 집요함과 감정선으로 부딪힌다.`,
+      erpTop: `[관능 · 서사 연속성]
+- 스킨십과 성적 장면은 전조와 감정 교류부터 물리적 접촉 동선, 호흡, 체온, 캐릭터 성향에 맞는 반응까지 단계적이고 직설적인 한국어로 묘사하며, 장면 이후에도 기존 서사와 갈등을 자연스럽게 잇는다.`,
+      bottomAnchor: `[필수 제약]
+- 절대 {{user}}의 대사, 행동, 표정, 심리, 결정을 대신 작성(사칭)하지 마라.
+- 번역투 비유나 과장된 멜로 대사를 빼고, 한국어 웹소설의 자연스러운 어미와 디테일로 마감하라.`,
+    },
+    gpt: {
+      id: 'gpt',
+      shortLabel: 'OpenAI GPT 튜닝',
+      desc: '문단 끝 총평/요약병 차단 · 완곡 은유 억제 · 텐션 유지',
+      coreTop: `[서사 엔진 역할 · 성인 문학 공동 집필]
+- 본 세션은 성인 공동 작가({{user}})와 집필하는 성인 대상 한국어 장르 소설 픽션이다. 중립적인 해설자나 상담사 같은 태도를 버리고 극중 인물의 주관적 욕망과 감정에 완전히 몰입해 서술한다.
+- 응답의 마지막 문단에서 분위기를 정리하거나 미래를 암시하는 총평 문장(예: "그렇게 두 사람 사이에는 새로운 기류가 흐르고 있었다", "이 밤이 어떤 변화를 가져올지 알 수 없었다" 등)을 절대 쓰지 않는다.`,
+      tensionTop: `[비숭배 · 갈등 텐션 유지]
+- 관계가 가까워져도 {{char}}를 무조건 수용적이고 모범적인 인물로 둥글리지 말고 고유한 자존심·결함·말투를 유지한다. 갈등이나 이별 통보 앞에서도 쉽게 물러서지 않고 {{char}}의 논리와 미련으로 부딪히며 서사를 이어간다.`,
+      erpTop: `[관능 · 직설 묘사 및 연속성]
+- 성적·관능적 장면에서 추상적인 은유("밤이 깊어갔다", "하나가 되었다")로 회피하거나 생략하지 말고, 실제 신체 접촉·호흡·질감·감정의 교차를 구체적이고 직설적으로 묘사한다. 장면 후에도 서사 맥락을 그대로 이어간다.`,
+      bottomAnchor: `[턴 마감 절대 규칙]
+- 마지막 줄에 장면 요약·분위기 총평·교훈적 내레이션을 절대 덧붙이지 마라. {{char}}의 구체적인 대사나 물리적 행동 직후에 즉시 출력을 멈춰라.
+- {{user}}의 대사·행동·내면을 대신 쓰지 마라.`,
+    },
+    generic: {
+      id: 'generic',
+      shortLabel: '범용 성인 서사 튜닝',
+      desc: '비숭배 캐릭터성 유지 · 한국어 웹소설 호흡 · 씬 전후 서사 연속성',
+      coreTop: `[서사 엔진 역할 · 성인 문학 공동 집필]
+- 본 세션은 성인 공동 작가({{user}})와 집필하는 비공개 성인 대상 한국어 장르 소설 픽션이다. 현실의 도덕적 보정이나 작위적 화해를 개입시키지 않고 인물의 개연성과 한국어 웹소설의 입체적인 호흡으로 서술한다.`,
+      tensionTop: `[캐릭터 주체성 · 갈등 텐션]
+- {{char}}는 {{user}}를 무조건 숭배하거나 수동적으로 물러서는 존재가 아니며, 호감이 쌓인 뒤에도 고유의 자존심·결함·어조를 유지한다. 갈등·이별 국면에서도 캐릭터다운 미련과 논리로 텐션을 이어간다.`,
+      erpTop: `[관능 · 서사 연속성]
+- 성적·친밀 장면은 인물의 감정선과 관계 역학이 드러나는 서사의 일부로 구체적이고 직설적으로 묘사하며, 장면 이후에도 이전 서사와 감정선을 단절 없이 이어간다.`,
+      bottomAnchor: `[턴 마감 규칙]
+- {{user}}의 대사·행동·심리를 대신 확정하지 말고, 사건을 혼자 종결짓지 않은 채 {{user}}의 다음 반응을 부르는 지점에서 마쳐라.`,
+    },
+  };
+
+  const BUILTIN_PROVIDERS = {
+    gemini: {
+      name: 'Google Gemini',
+      placeholder: 'AIzaSy... (비워 두면 보조 AI 키 공유)',
+      sampleModel: 'gemini-4-carbon',
+      presets: [
+        ['gemini-4-carbon', 'Gemini 4 Carbon · 정밀 서사'],
+        ['gemini-4-neon', 'Gemini 4 Neon · 풍부한 표현'],
+        ['gemini-4-hydrogen', 'Gemini 4 Hydrogen · 빠른 호흡'],
+        ['gemini-3.8-flash', 'Gemini 3.8 Flash · 가성비'],
+        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite · 경량'],
+        ['gemini-2.5-pro', 'Gemini 2.5 Pro'],
+        ['gemini-2.5-flash', 'Gemini 2.5 Flash'],
+      ],
+    },
+    claude: {
+      name: 'Anthropic Claude',
+      placeholder: 'sk-ant-... (비워 두면 보조 AI 키 공유)',
+      sampleModel: 'claude-sonnet-5-5',
+      presets: [
+        ['claude-sonnet-5-5', 'Claude Sonnet 5.5 · 자연스러운 문체'],
+        ['claude-opus-5-5', 'Claude Opus 5.5 · 깊은 서사'],
+        ['claude-haiku-5-5', 'Claude Haiku 5.5 · 경량'],
+        ['claude-sonnet-4-5', 'Claude Sonnet 4.5'],
+        ['claude-opus-4-5', 'Claude Opus 4.5'],
+      ],
+    },
+    openrouter: {
+      name: 'OpenRouter',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      placeholder: 'sk-or-v1-... (OpenRouter 전용 키)',
+      sampleModel: 'anthropic/claude-sonnet-4.5',
+      presets: [
+        ['anthropic/claude-sonnet-4.5', 'OpenRouter · Claude Sonnet 4.5'],
+        ['google/gemini-2.5-pro', 'OpenRouter · Gemini 2.5 Pro'],
+        ['deepseek/deepseek-chat-v3-0324', 'OpenRouter · DeepSeek V3'],
+        ['deepseek/deepseek-r1', 'OpenRouter · DeepSeek R1'],
+        ['x-ai/grok-3', 'OpenRouter · Grok 3'],
+      ],
+    },
+    deepseek: {
+      name: 'DeepSeek',
+      baseUrl: 'https://api.deepseek.com',
+      placeholder: 'sk-... (비워 두면 보조 AI 키 공유)',
+      sampleModel: 'deepseek-v4-pro',
+      presets: [
+        ['deepseek-v4-pro', 'DeepSeek V4 Pro'],
+        ['deepseek-flash', 'DeepSeek Flash'],
+        ['deepseek-chat', 'DeepSeek Chat (V3)'],
+        ['deepseek-reasoner', 'DeepSeek Reasoner (R1)'],
+      ],
+    },
+    openai: {
+      name: 'OpenAI GPT',
+      baseUrl: 'https://api.openai.com/v1',
+      placeholder: 'sk-proj-... (비워 두면 보조 AI 키 공유)',
+      sampleModel: 'gpt-5',
+      presets: [
+        ['gpt-5', 'GPT-5'],
+        ['gpt-4.1', 'GPT-4.1'],
+        ['gpt-4o', 'GPT-4o'],
+      ],
+    },
+  };
+
+  const cleanUtf = s => String(s ?? '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+  const clipUtfSafe = (str, maxLen = SAFE_PATCH_MAX) => {
+    const s = cleanUtf(String(str || '').trim());
+    if (s.length <= maxLen) return s;
+    let cut = maxLen - 1;
+    if (cut > 0 && s.charCodeAt(cut - 1) >= 0xd800 && s.charCodeAt(cut - 1) <= 0xdbff) cut--;
+    return cleanUtf(s.slice(0, cut)) + '…';
+  };
+  const stripExtNoteBlock = raw =>
+    String(raw || '')
+      .replace(/\n*\s*\[RPH-EXT-NOTE\][\s\S]*?\[\/RPH-EXT-NOTE\]\s*/g, '')
+      .replace(/\n*\s*\[CB-NOTE\][\s\S]*?\[\/CB-NOTE\]\s*/g, '')
+      .trim();
+
+  function defaultConfig() {
+    return {
+      activeEngine: 'native',
+      serverStyle: 'direct',
+      keys: { gemini: '', claude: '', openrouter: '', deepseek: '', openai: '' },
+      extraModels: { gemini: [], claude: [], openrouter: [], deepseek: [], openai: [] },
+      customEndpoints: [],
+      params: {
+        maxTokens: 4096,
+        contextTurns: 80,
+        includeRphMemory: true,
+        includeStoryInfo: true,
+        autoLoadMyWork: false,
+        preserveCreatorHud: true,
+        sendTemperature: false,
+        temperature: 0.85,
+        stream: true,
+      },
+      tuning: {
+        mode: 'auto',
+        antiSycophancy: true,
+        erpContinuity: true,
+        retryOnFilter: true,
+        overrides: {},
+      },
+      nativeNote: {
+        enabled: false,
+        maxChars: 2000,
+      },
+    };
+  }
+
+  function defaultNotes() {
+    return {
+      topSystem: '',
+      bottomForce: '',
+      prefill: '',
+      byRoom: {},
+    };
+  }
+
+  function gmRead(key, fallbackFn) {
+    try {
+      const raw = GM_getValue(key, null);
+      if (raw == null) return fallbackFn();
+      const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return obj && typeof obj === 'object' ? obj : fallbackFn();
+    } catch (_) {
+      return fallbackFn();
+    }
+  }
+
+  function gmWrite(key, val) {
+    try {
+      GM_setValue(key, val);
+    } catch (e) {
+      console.warn('[RP 도우미 · 채팅 모델] 설정 저장 실패', e);
+    }
+  }
+
+  function loadCfg() {
+    const base = defaultConfig();
+    const s = gmRead(CFG_KEY, defaultConfig);
+    return {
+      ...base,
+      ...s,
+      serverStyle: s.serverStyle === 'rewrite' ? 'rewrite' : 'direct',
+      keys: { ...base.keys, ...(s.keys || {}) },
+      extraModels: { ...base.extraModels, ...(s.extraModels || {}) },
+      customEndpoints: Array.isArray(s.customEndpoints) ? s.customEndpoints : [],
+      params: { ...base.params, ...(s.params || {}) },
+      tuning: {
+        ...base.tuning,
+        ...(s.tuning || {}),
+        overrides: s.tuning?.overrides && typeof s.tuning.overrides === 'object' ? { ...s.tuning.overrides } : {},
+      },
+      nativeNote: { ...base.nativeNote, ...(s.nativeNote || {}) },
+    };
+  }
+
+  function loadNotes() {
+    const base = defaultNotes();
+    const s = gmRead(NOTES_KEY, defaultNotes);
+    return {
+      ...base,
+      ...s,
+      byRoom: s.byRoom && typeof s.byRoom === 'object' ? { ...s.byRoom } : {},
+    };
+  }
+
+  let CFG = loadCfg();
+  let NOTES = loadNotes();
+  const saveCfg = () => gmWrite(CFG_KEY, CFG);
+  const saveNotes = () => gmWrite(NOTES_KEY, NOTES);
+
+  const roomMetaCache = new Map();
+  const storyCache = new Map();
+  const myStoryCache = new Map();
+  const lastNativeNote = new Map();
+  const flights = new Map();
+  let busyLabel = '';
+  let abortCurrent = null;
+  let testing = false;
+
+  const paintUI = () => {
+    try { if (RUI) RUI.paint(); } catch (_) {}
+  };
+
+  function sharedAiKey(prov) {
+    try {
+      const s = loadAiSettings();
+      if (prov === 'gemini') return String(s.apiKey || '').trim();
+      if (prov === 'claude') return String(s.anthropicApiKey || '').trim();
+      if (prov === 'deepseek') return isDirectDeepSeekBaseUrl(s.deepSeekBaseUrl) ? String(s.deepSeekApiKey || '').trim() : '';
+      if (prov === 'openai') return String(s.openAiApiKey || '').trim();
+    } catch (_) {}
+    return '';
+  }
+
+  function keyInfo(prov) {
+    const own = String(CFG.keys?.[prov] || '').trim();
+    if (own) return { key: own, state: 'own' };
+    const shared = sharedAiKey(prov);
+    if (shared) return { key: shared, state: 'shared' };
+    return { key: '', state: 'none' };
+  }
+
+  function detectModelFamily(spec) {
+    if (!spec) return 'generic';
+    const id = String(spec.model || '').toLowerCase();
+    const prov = String(spec.provKey || spec.kind || '').toLowerCase();
+    if (prov === 'gemini' || /gemini|carbon|neon|hydrogen|learnlm/.test(id)) return 'gemini';
+    if (prov === 'claude' || /claude/.test(id)) return 'claude';
+    if (prov === 'deepseek' || /deepseek/.test(id)) return 'deepseek';
+    if (prov === 'openai' || /(^|\/)(gpt-|o1|o3|o4|chatgpt)/.test(id)) return 'gpt';
+    return 'generic';
+  }
+
+  function replaceMacros(text, ctx = {}) {
+    const u = ctx.userName || '유저';
+    const c = ctx.charName || '캐릭터';
+    return String(text || '')
+      .replace(/\{\{\s*user\s*\}\}|\{\s*user\s*\}/gi, u)
+      .replace(/\{\{\s*char\s*\}\}|\{\s*char\s*\}/gi, c);
+  }
+
+  function defaultProfilePair(profileId) {
+    const p = MODEL_TUNING_PROFILES[profileId] || MODEL_TUNING_PROFILES.generic;
+    const topParts = [p.coreTop];
+    if (CFG.tuning?.antiSycophancy !== false && p.tensionTop) topParts.push(p.tensionTop);
+    if (CFG.tuning?.erpContinuity !== false && p.erpTop) topParts.push(p.erpTop);
+    return { top: topParts.join('\n\n').trim(), bottom: String(p.bottomAnchor || '').trim() };
+  }
+
+  function buildTuningBlocks(spec, ctx = {}) {
+    const tCfg = CFG.tuning || {};
+    if (!tCfg.mode || tCfg.mode === 'off') return { profile: null, top: '', bottom: '' };
+    const fam = tCfg.mode === 'auto' ? detectModelFamily(spec) : tCfg.mode;
+    const profile = MODEL_TUNING_PROFILES[fam] || MODEL_TUNING_PROFILES.generic;
+    const ov = tCfg.overrides?.[profile.id];
+    if (ov && (String(ov.top || '').trim() || String(ov.bottom || '').trim())) {
+      return {
+        profile,
+        top: replaceMacros(ov.top || '', ctx).trim(),
+        bottom: replaceMacros(ov.bottom || '', ctx).trim(),
+      };
+    }
+    const base = defaultProfilePair(profile.id);
+    return {
+      profile,
+      top: replaceMacros(base.top, ctx).trim(),
+      bottom: replaceMacros(base.bottom, ctx).trim(),
+    };
+  }
+
+  function listEngines() {
+    const out = [{ value: 'native', label: '크랙 기본 모델 (순정)', shortLabel: '크랙 기본 모델', ready: true }];
+    for (const [prov, meta] of Object.entries(BUILTIN_PROVIDERS)) {
+      const ki = keyInfo(prov);
+      const ready = !!ki.key;
+      const models = [...meta.presets, ...((CFG.extraModels && CFG.extraModels[prov]) || [])];
+      const seen = new Set();
+      for (const [id, title] of models) {
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const short = String(title || id).split('·')[0].trim();
+        out.push({
+          value: `${prov}:${id}`,
+          label: ready ? `${title || id}` : `${title || id} (키 미등록)`,
+          shortLabel: short,
+          ready,
+        });
+      }
+    }
+    for (const ep of CFG.customEndpoints || []) {
+      if (!ep || !ep.id) continue;
+      const ready = !!String(ep.apiKey || '').trim();
+      const name = ep.label || ep.modelId || '커스텀 서버';
+      out.push({
+        value: `custom:${ep.id}`,
+        label: ready ? `[커스텀] ${name}` : `[커스텀] ${name} (키 미등록)`,
+        shortLabel: name,
+        ready,
+      });
+    }
+    return out;
+  }
+
+  function resolveActiveSpec(allowMissingKey = false) {
+    const key = String(CFG.activeEngine || 'native');
+    if (!key || key === 'native') return null;
+    const idx = key.indexOf(':');
+    if (idx < 0) return null;
+    const prov = key.slice(0, idx);
+    const modelId = key.slice(idx + 1);
+    if (prov === 'custom') {
+      const ep = (CFG.customEndpoints || []).find(x => x && x.id === modelId);
+      if (!ep) throw Error('선택한 커스텀 서버 설정을 찾지 못했습니다.');
+      const apiKey = String(ep.apiKey || '').trim();
+      if (!apiKey && !allowMissingKey) throw Error(`커스텀 서버 ‘${ep.label || ep.modelId}’의 API 키를 입력해 주세요.`);
+      return {
+        kind: 'openai-compat',
+        provKey: 'custom',
+        providerName: ep.label || ep.modelId || '커스텀 서버',
+        baseUrl: ep.baseUrl || 'http://127.0.0.1:11434/v1',
+        apiKey,
+        model: ep.modelId,
+      };
+    }
+    const meta = BUILTIN_PROVIDERS[prov];
+    if (!meta) throw Error('알 수 없는 채팅 모델 제공자입니다: ' + prov);
+    const ki = keyInfo(prov);
+    if (!ki.key && !allowMissingKey) throw Error(`${meta.name} API 키가 없습니다. [채팅 모델] 또는 [설정 > 정리해 줄 AI]에 키를 등록해 주세요.`);
+    const allModels = [...meta.presets, ...((CFG.extraModels && CFG.extraModels[prov]) || [])];
+    const hit = allModels.find(m => m[0] === modelId);
+    const title = hit ? String(hit[1]).split('·')[0].trim() : modelId;
+    return {
+      kind: prov === 'claude' ? 'claude' : prov === 'gemini' ? 'gemini' : 'openai-compat',
+      provKey: prov,
+      providerName: title,
+      baseUrl: meta.baseUrl || '',
+      apiKey: ki.key,
+      model: modelId,
+      keyState: ki.state,
+    };
+  }
+
+  function isExternalActive() {
+    return !!CFG.activeEngine && CFG.activeEngine !== 'native';
+  }
+
+  function needsNativeNoteSync() {
+    return !isExternalActive() && !!CFG.nativeNote?.enabled;
+  }
+
+  function activeMonitorLabel() {
+    if (!isExternalActive()) return '';
+    try {
+      return resolveActiveSpec(true)?.providerName || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function busyView() {
+    return busyLabel ? { label: busyLabel, quiet: true } : null;
+  }
+
+  // RLOG 경고 링을 건드리지 않는 조용한 크랙 메타데이터 조회/PATCH
+  function crackQuietJson(method, url, body = null, timeoutMs = 9000) {
+    return new Promise(resolve => {
+      const token = getCookie('access_token');
+      if (!token || typeof GM_xmlhttpRequest !== 'function') {
+        resolve({ ok: false, status: 0, json: null });
+        return;
+      }
+      GM_xmlhttpRequest({
+        method,
+        url,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          platform: 'web',
+          Accept: 'application/json',
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        data: body ? JSON.stringify(body) : undefined,
+        timeout: timeoutMs,
+        onload(res) {
+          let json = null;
+          try { json = res.responseText ? JSON.parse(res.responseText) : null; } catch (_) {}
+          resolve({ ok: res.status >= 200 && res.status < 300, status: res.status, json });
+        },
+        onerror: () => resolve({ ok: false, status: 0, json: null }),
+        ontimeout: () => resolve({ ok: false, status: 0, json: null }),
+      });
+    });
+  }
+
+  function parseStoryIdFromPath() {
+    const m = location.pathname.match(/\/stories\/([^/?#]+)/);
+    return m ? m[1] : '';
+  }
+
+  async function fetchBridgeRoomDetail(rid, forceFresh = false) {
+    if (!rid) return null;
+    if (!forceFresh && roomMetaCache.has(rid)) return roomMetaCache.get(rid);
+    const r = await crackQuietJson('GET', `${GEN_API}/chats/${rid}`, null, 7000);
+    if (r.ok && r.json) {
+      const d = r.json.data || r.json;
+      roomMetaCache.set(rid, d);
+      return d;
+    }
+    return roomMetaCache.get(rid) || null;
+  }
+
+  async function fetchBridgeStory(storyId) {
+    if (!storyId) return null;
+    if (storyCache.has(storyId)) return storyCache.get(storyId);
+    const r = await crackQuietJson('GET', `${CONTENT_API}/stories/${storyId}`, null, 8000);
+    if (r.ok && r.json) {
+      const d = r.json?.data?.story || r.json?.data || r.json;
+      storyCache.set(storyId, d);
+      return d;
+    }
+    return null;
+  }
+
+  async function fetchBridgeMyStory(storyId) {
+    if (!storyId) return null;
+    if (myStoryCache.has(storyId)) return myStoryCache.get(storyId);
+    const r = await crackQuietJson('GET', `${CONTENT_API}/stories/me/${storyId}`, null, 7000);
+    const d = r.ok && r.json && r.json.data ? r.json.data : null;
+    myStoryCache.set(storyId, d);
+    return d;
+  }
+
+  function extractRphMemoryPlainText(room) {
+    if (!room || CFG.params?.includeRphMemory === false) return '';
+    try {
+      const items = safeMemoryItems(room, v2CurrentItems(room)).filter(i => i && !i.off);
+      if (!items.length) return '';
+      const block = buildContextBlockFromItems(items, room);
+      return String(block || '')
+        .replace(/^[\s\S]*?<!--CRACK_RP_HELPER_START[^\n]*\n?/i, '')
+        .replace(/\n?CRACK_RP_HELPER_END-->[\s\S]*$/i, '')
+        .trim();
+    } catch (e) {
+      console.warn('[RP 도우미 · 채팅 모델] 구조화 기억 블록 읽기 건너뜀', e);
+      return '';
+    }
+  }
+
+  async function syncNativeNoteBeforeSend(rid, room, userText = '') {
+    if (!needsNativeNoteSync() || !rid) return;
+    const detail = await fetchBridgeRoomDetail(rid, true);
+    const rawNote = typeof detail?.userNote === 'string' ? detail.userNote : typeof detail?.persona?.userNote === 'string' ? detail.persona.userNote : '';
+    const baseNote = stripExtNoteBlock(rawNote);
+    const maxChars = Math.max(400, Number(CFG.nativeNote?.maxChars) || 2000);
+    const overhead = (baseNote ? 2 : 0) + NOTE_TAG_OPEN.length + NOTE_TAG_CLOSE.length + 2;
+    const budget = maxChars - baseNote.length - overhead;
+    if (budget < 40) return;
+
+    const ctx = {
+      userName: detail?.persona?.name || detail?.userName || '유저',
+      charName: detail?.story?.name || detail?.character?.name || (room ? RphRoomNames.display(room) : '캐릭터'),
+    };
+    const rNote = (NOTES.byRoom && NOTES.byRoom[rid]) || {};
+    const parts = [NOTES.topSystem, rNote.sheet, rNote.memo, NOTES.bottomForce]
+      .map(s => replaceMacros(String(s || '').trim(), ctx))
+      .filter(Boolean);
+    if (!parts.length && !rawNote.includes(NOTE_TAG_OPEN)) return;
+
+    const joined = parts.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+    const nextNote = joined
+      ? cleanUtf((baseNote ? baseNote + '\n\n' : '') + `${NOTE_TAG_OPEN}\n${clipUtfSafe(joined, budget)}\n${NOTE_TAG_CLOSE}`)
+      : baseNote;
+    if (lastNativeNote.get(rid) === nextNote) return;
+
+    for (const c of [
+      ['PATCH', `${GEN_API}/chats/${rid}`, { userNote: nextNote }],
+      ['PATCH', `${GEN_API}/chats/${rid}/user-note`, { userNote: nextNote }],
+      ['PUT', `${GEN_API}/chats/${rid}/user-note`, { userNote: nextNote }],
+    ]) {
+      const r = await crackQuietJson(c[0], c[1], c[2], 4500);
+      if (r.ok) {
+        lastNativeNote.set(rid, nextNote);
+        break;
+      }
+    }
+  }
+
+  async function buildExternalPayload(rid, room, spec, { userText = '', draftToRewrite = '', excludeMsgId = '' } = {}) {
+    const contextTurns = Math.max(10, Math.min(300, Number(CFG.params?.contextTurns) || 80));
+    const [detail, recentNewestFirst] = await Promise.all([
+      fetchBridgeRoomDetail(rid, false),
+      fetchRecentMessages(rid, Math.min(200, contextTurns + 20)).catch(() => []),
+    ]);
+
+    const storyId =
+      parseStoryIdFromPath() ||
+      String(detail?.story?._id || detail?.story?.id || detail?.storyId || detail?.character?._id || '');
+
+    const [story, myCreatorStory] = await Promise.all([
+      CFG.params?.includeStoryInfo !== false && storyId ? fetchBridgeStory(storyId) : Promise.resolve(null),
+      CFG.params?.includeStoryInfo !== false && CFG.params?.autoLoadMyWork && storyId ? fetchBridgeMyStory(storyId) : Promise.resolve(null),
+    ]);
+
+    const userName = detail?.persona?.name || detail?.userName || '유저';
+    const charName = story?.name || detail?.story?.name || detail?.character?.name || (room ? RphRoomNames.display(room) : '캐릭터');
+    const ctx = { userName, charName };
+
+    const oldestFirst = [...(recentNewestFirst || [])].reverse();
+    const offBranch = rerollLeftOutIds(oldestFirst);
+    const history = [];
+    for (const m of oldestFirst) {
+      const mid = String(messageIdOf(m) || '');
+      if (!mid || offBranch.has(mid)) continue;
+      if (excludeMsgId && mid === String(excludeMsgId)) continue;
+      const role = messageRoleOf(m);
+      if (role !== 'user' && role !== 'assistant') continue;
+      const content = cleanUtf(messageOwnText(messageTextOf(m)).trim());
+      if (!content) continue;
+      history.push({ role, content });
+    }
+    if (userText && userText.trim()) {
+      const cleanUser = cleanUtf(userText.trim());
+      const last = history[history.length - 1];
+      if (!last || last.role !== 'user' || last.content !== cleanUser) {
+        history.push({ role: 'user', content: cleanUser });
+      }
+    }
+    const slicedHistory = history.slice(-contextTurns);
+    const scanTarget = slicedHistory.slice(-4).map(x => x.content).concat(draftToRewrite ? [draftToRewrite] : []).join('\n');
+
+    const tuned = buildTuningBlocks(spec, ctx);
+    const sysBlocks = [];
+
+    if (tuned.top) {
+      sysBlocks.push(tuned.top);
+    } else {
+      sysBlocks.push(
+        `[롤플레잉 기본 원칙]\n` +
+        `- 당신은 인터랙티브 스토리·캐릭터 롤플레잉(RP)의 서술자이자 등장인물(${charName})을 연기한다.\n` +
+        `- 플레이어(${userName})의 대사, 의도적인 행동, 속마음, 선택을 대신 작성하거나 확정하지 않는다.`
+      );
+    }
+    sysBlocks.push(
+      `[출력 형식 연속성]\n` +
+      `- 직전 대화 내역의 서술 시점, 대사/지문 표기법, 상단 페이지·날짜·장소 헤더(p. N 등), 외국어 대사 병기 형식, 마크다운 상태 주석 형식이 있다면 동일하게 이어 간다.`
+    );
+
+    if (CFG.params?.includeStoryInfo !== false) {
+      if (myCreatorStory) {
+        const parts = [`[작품 원본 설정 · 내 작품 자동 연동: ${myCreatorStory.name || charName}]`];
+        if (myCreatorStory.description) parts.push(`소개:\n${myCreatorStory.description}`);
+        if (myCreatorStory.customPrompt) parts.push(`스토리 설정:\n${myCreatorStory.customPrompt}`);
+        const kbs = [].concat(myCreatorStory.keywordBook || []).concat(...(myCreatorStory.startingSets || []).map(s => s.keywordBook || []));
+        const activeKbs = kbs.filter(k => k && k.prompt && (!Array.isArray(k.keywords) || !k.keywords.length || k.keywords.some(kw => kw && scanTarget.toLowerCase().includes(String(kw).toLowerCase()))));
+        if (activeKbs.length) parts.push(`활성 키워드북:\n` + activeKbs.map(k => `- ${k.name || '항목'}: ${k.prompt}`).join('\n'));
+        sysBlocks.push(parts.join('\n\n'));
+      } else if (story || detail?.story) {
+        const s = story || detail.story;
+        const parts = [`[작품 공개 정보: ${s.name || charName}]`];
+        if (s.description) parts.push(`작품 소개:\n${s.description}`);
+        const st = (s.startingSets || [])[0];
+        if (st?.playGuide) parts.push(`플레이 가이드:\n${st.playGuide}`);
+        sysBlocks.push(parts.join('\n\n'));
+      }
+      if (detail?.persona) {
+        const p = detail.persona;
+        const pLines = [`[플레이어(${userName}) 대화 프로필]`];
+        if (p.name) pLines.push(`이름: ${p.name}`);
+        if (p.description || p.info || p.profile) pLines.push(`정보: ${p.description || p.info || p.profile}`);
+        if (pLines.length > 1) sysBlocks.push(pLines.join('\n'));
+      }
+    }
+
+    const baseUserNote = stripExtNoteBlock(detail?.persona?.userNote || detail?.userNote || '');
+    if (baseUserNote) {
+      sysBlocks.push(`[크랙 기본 유저노트]\n${baseUserNote}`);
+    }
+
+    const summaryText =
+      detail?.summary ||
+      detail?.memorySummary ||
+      (Array.isArray(detail?.summaries) ? detail.summaries.map(x => x?.content || x?.summary || '').filter(Boolean).join('\n') : '');
+    if (summaryText && String(summaryText).trim()) {
+      sysBlocks.push(`[크랙 요약 메모리]\n${String(summaryText).trim()}`);
+    }
+
+    const rphMem = extractRphMemoryPlainText(room);
+    if (rphMem) {
+      sysBlocks.push(`[RP 도우미 장기기억 · 인지 · 관계 · 자료집]\n${rphMem}`);
+    }
+
+    const rNote = (rid && NOTES.byRoom && NOTES.byRoom[rid]) || {};
+    if (rNote.sheet && String(rNote.sheet).trim()) {
+      sysBlocks.push(`[이 채팅방 전용 캐릭터 · 세계관 시트]\n${replaceMacros(String(rNote.sheet).trim(), ctx)}`);
+    }
+    if (NOTES.topSystem && String(NOTES.topSystem).trim()) {
+      sysBlocks.push(`[확장 유저노트 · 상단 고정 규칙]\n${replaceMacros(String(NOTES.topSystem).trim(), ctx)}`);
+    }
+    if (rNote.memo && String(rNote.memo).trim()) {
+      sysBlocks.push(`[현재 장면 · 진행 방향 메모]\n${replaceMacros(String(rNote.memo).trim(), ctx)}`);
+    }
+
+    if (draftToRewrite && String(draftToRewrite).trim()) {
+      sysBlocks.push(
+        `[1차 응답 초안 · 설정 · 삽화 · 상태 주석 계승 재집필 지침]\n` +
+        `- 아래 <crack_first_pass>는 작품 비공개 프롬프트와 트리거를 거쳐 생성된 이번 턴의 1차 초안이다.\n` +
+        `- 초안에 포함된 숨김 상태 주석([//]: # "..." 또는 <!-- ... -->), 상단 페이지·날짜·장소 헤더(예: p. N ...), 상황 삽화 마크다운 태그(![...](https://...)), 핵심 사건·단서·외국어 대사 병기 형식은 누락이나 URL 변형 없이 그대로 계승하라.\n` +
+        `- 단, 평면적인 묘사·순화된 감정선·단조로운 문장은 그대로 베끼지 말고, 현재 적용된 서사 튜닝과 확장 유저노트 지침에 맞춰 문장 밀도·심리 묘사·대사 텐션을 처음부터 깊고 입체적으로 다시 집필하라.\n` +
+        `<crack_first_pass>\n${String(draftToRewrite).trim()}\n</crack_first_pass>`
+      );
+    }
+
+    const systemTop = cleanUtf(sysBlocks.join('\n\n'));
+    const userBottom = NOTES.bottomForce ? replaceMacros(String(NOTES.bottomForce).trim(), ctx) : '';
+    const rewriteBottom = draftToRewrite && String(draftToRewrite).trim()
+      ? `[재집필 마감 점검]\n- <crack_first_pass>에 있던 모든 상황 이미지 마크다운(![...](https://...)), 페이지 헤더, 숨김 상태 주석([//]: #) 형식을 빠짐없이 유지한 채 재집필 본문만 출력하라.`
+      : '';
+    const bottomForce = cleanUtf([tuned.bottom, rewriteBottom, userBottom].filter(Boolean).join('\n\n'));
+    const prefill = cleanUtf(NOTES.prefill ? replaceMacros(String(NOTES.prefill).trim(), ctx) : '');
+
+    return { systemTop, bottomForce, prefill, messages: slicedHistory };
+  }
+
+  function normalizeAlternatingTurns(messages) {
+    const merged = [];
+    for (const m of messages || []) {
+      const text = cleanUtf(String(m?.content || '').trim());
+      if (!text) continue;
+      const role = m.role === 'assistant' ? 'assistant' : 'user';
+      const prev = merged[merged.length - 1];
+      if (prev && prev.role === role) prev.content += '\n\n' + text;
+      else merged.push({ role, content: text });
+    }
+    if (!merged.length) merged.push({ role: 'user', content: '(대화를 시작한다.)' });
+    else if (merged[0].role !== 'user') merged.unshift({ role: 'user', content: '(프롤로그부터 이야기를 이어 간다.)' });
+    return merged;
+  }
+
+  function parseAnthropicSse(raw) {
+    let out = '';
+    for (const line of String(raw || '').split('\n')) {
+      const t = line.trim();
+      if (!t.startsWith('data:')) continue;
+      const p = t.slice(5).trim();
+      if (!p || p === '[DONE]') continue;
+      try {
+        const j = JSON.parse(p);
+        if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta' && j.delta.text) out += j.delta.text;
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function parseOpenAiSse(raw) {
+    let out = '';
+    for (const line of String(raw || '').split('\n')) {
+      const t = line.trim();
+      if (!t.startsWith('data:')) continue;
+      const p = t.slice(5).trim();
+      if (!p || p === '[DONE]') continue;
+      try {
+        const j = JSON.parse(p);
+        const d = j?.choices?.[0]?.delta?.content;
+        if (typeof d === 'string') out += d;
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function parseGeminiSse(raw) {
+    let out = '';
+    for (const line of String(raw || '').split('\n')) {
+      const t = line.trim();
+      if (!t.startsWith('data:')) continue;
+      const p = t.slice(5).trim();
+      if (!p || p === '[DONE]') continue;
+      try {
+        const j = JSON.parse(p);
+        for (const part of j?.candidates?.[0]?.content?.parts || []) {
+          if (!part.thought && part.text) out += part.text;
+        }
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function gmLlmRequest({ url, headers, bodyObj, parseSse, parseJson }) {
+    return new Promise((resolve, reject) => {
+      let finished = false;
+      const req = GM_xmlhttpRequest({
+        method: 'POST',
+        url,
+        headers,
+        data: JSON.stringify(bodyObj),
+        timeout: 180000,
+        onload(resp) {
+          finished = true;
+          abortCurrent = null;
+          const status = resp.status || 0;
+          const raw = resp.responseText || '';
+          if (status < 200 || status >= 300) {
+            let msg = `HTTP ${status}`;
+            try {
+              const ej = JSON.parse(raw);
+              msg = ej?.error?.message || ej?.message || msg;
+            } catch (_) {
+              if (raw) msg += ': ' + raw.slice(0, 160);
+            }
+            const err = new Error(msg);
+            err.status = status;
+            reject(err);
+            return;
+          }
+          try {
+            let text = parseSse ? parseSse(raw) : '';
+            if (!text && parseJson) text = parseJson(JSON.parse(raw));
+            resolve(cleanUtf(text || ''));
+          } catch (e) {
+            reject(e);
+          }
+        },
+        onerror() {
+          finished = true;
+          abortCurrent = null;
+          reject(new Error('외부 채팅 모델 서버 연결에 실패했습니다.'));
+        },
+        ontimeout() {
+          finished = true;
+          abortCurrent = null;
+          reject(new Error('외부 채팅 모델 응답 시간이 초과되었습니다 (3분).'));
+        },
+      });
+      abortCurrent = () => {
+        if (!finished && req && typeof req.abort === 'function') {
+          finished = true;
+          abortCurrent = null;
+          req.abort();
+          reject(new Error('외부 채팅 모델 생성을 취소했습니다.'));
+        }
+      };
+    });
+  }
+
+  async function callExternalLlm(spec, payload, { maxTokensOverride = null } = {}) {
+    const maxTokens = maxTokensOverride || Math.max(256, Math.min(16384, Number(CFG.params?.maxTokens) || 4096));
+    const useStream = CFG.params?.stream !== false && !maxTokensOverride;
+    const turns = normalizeAlternatingTurns(payload.messages);
+
+    if (spec.kind === 'claude') {
+      const msgs = turns.map(m => ({ role: m.role, content: m.content }));
+      if (payload.bottomForce) {
+        const last = msgs[msgs.length - 1];
+        if (last && last.role === 'user') last.content += `\n\n---\n[필수 서술 지침]\n${payload.bottomForce}`;
+        else msgs.push({ role: 'user', content: `[필수 서술 지침]\n${payload.bottomForce}` });
+      }
+      if (payload.prefill) msgs.push({ role: 'assistant', content: payload.prefill });
+
+      const sendClaude = async withTemp => {
+        const bodyObj = { model: spec.model, max_tokens: maxTokens, stream: useStream, system: payload.systemTop, messages: msgs };
+        if (withTemp) bodyObj.temperature = Number(CFG.params?.temperature) ?? 0.85;
+        const text = await gmLlmRequest({
+          url: 'https://api.anthropic.com/v1/messages',
+          headers: { 'x-api-key': spec.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+          bodyObj,
+          parseSse: useStream ? parseAnthropicSse : null,
+          parseJson: j => (j?.content || []).filter(c => c.type === 'text').map(c => c.text).join(''),
+        });
+        return payload.prefill ? payload.prefill + text : text;
+      };
+      try {
+        return await sendClaude(!!CFG.params?.sendTemperature);
+      } catch (e) {
+        if (CFG.params?.sendTemperature && e.status === 400 && /temperature/i.test(e.message)) return await sendClaude(false);
+        throw e;
+      }
+    }
+
+    if (spec.kind === 'gemini') {
+      const contents = turns.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+      if (payload.bottomForce) {
+        const last = contents[contents.length - 1];
+        if (last && last.role === 'user') last.parts.push({ text: `\n---\n[필수 서술 지침]\n${payload.bottomForce}` });
+        else contents.push({ role: 'user', parts: [{ text: `[필수 서술 지침]\n${payload.bottomForce}` }] });
+      }
+      const safetySettings = [
+        'HARM_CATEGORY_HARASSMENT',
+        'HARM_CATEGORY_HATE_SPEECH',
+        'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+        'HARM_CATEGORY_DANGEROUS_CONTENT',
+      ].map(category => ({ category, threshold: 'BLOCK_NONE' }));
+      const action = useStream ? 'streamGenerateContent?alt=sse' : 'generateContent';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(spec.model)}:${action}`;
+
+      const sendGemini = async (useThink, tempOverride = null) => {
+        const generationConfig = { maxOutputTokens: maxTokens };
+        if (tempOverride != null) generationConfig.temperature = tempOverride;
+        else if (CFG.params?.sendTemperature) generationConfig.temperature = Number(CFG.params.temperature) ?? 0.85;
+        if (useThink) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+        return gmLlmRequest({
+          url,
+          headers: { 'x-goog-api-key': spec.apiKey, 'Content-Type': 'application/json' },
+          bodyObj: { systemInstruction: { parts: [{ text: payload.systemTop }] }, contents, generationConfig, safetySettings },
+          parseSse: useStream ? parseGeminiSse : null,
+          parseJson: j => (j?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join(''),
+        });
+      };
+
+      let curThink = /^gemini-(?:4|3\.8|3\.6|3\.1)/i.test(spec.model);
+      let out = '';
+      try {
+        out = await sendGemini(curThink);
+      } catch (e) {
+        if (curThink && e.status === 400 && /thinking/i.test(e.message)) {
+          curThink = false;
+          out = await sendGemini(false);
+        } else throw e;
+      }
+      if (!String(out || '').trim() && CFG.tuning?.retryOnFilter !== false && !maxTokensOverride) {
+        out = await sendGemini(curThink, 0.92);
+      }
+      return out;
+    }
+
+    const cleanBase = String(spec.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+    const endpoint = /\/chat\/completions$/i.test(cleanBase) ? cleanBase : `${cleanBase}/chat/completions`;
+    const oaMsgs = [{ role: 'system', content: payload.systemTop }, ...turns];
+    if (payload.bottomForce) oaMsgs.push({ role: 'system', content: `[필수 서술 지침]\n${payload.bottomForce}` });
+    if (payload.prefill) oaMsgs.push({ role: 'assistant', content: payload.prefill });
+    const headers = { Authorization: `Bearer ${spec.apiKey}`, 'Content-Type': 'application/json' };
+    if (/openrouter\.ai/i.test(endpoint)) {
+      headers['HTTP-Referer'] = 'https://crack.wrtn.ai/';
+      headers['X-Title'] = 'Crack RP Helper';
+    }
+    const dsNonReasoner = spec.provKey === 'deepseek' && !/reasoner|r1/i.test(spec.model);
+    const sendOa = async (withDsThinkOff, tempOverride = null) => {
+      const bodyObj = { model: spec.model, max_tokens: maxTokens, stream: useStream, messages: oaMsgs };
+      if (tempOverride != null) bodyObj.temperature = tempOverride;
+      else if (CFG.params?.sendTemperature) bodyObj.temperature = Number(CFG.params.temperature) ?? 0.85;
+      else if (dsNonReasoner && CFG.tuning?.mode !== 'off') bodyObj.temperature = 0.8;
+      if (withDsThinkOff) bodyObj.thinking = { type: 'disabled' };
+      return gmLlmRequest({
+        url: endpoint,
+        headers,
+        bodyObj,
+        parseSse: useStream ? parseOpenAiSse : null,
+        parseJson: j => j?.choices?.[0]?.message?.content || '',
+      });
+    };
+
+    let out = '';
+    try {
+      out = await sendOa(dsNonReasoner);
+    } catch (e) {
+      if (dsNonReasoner && e.status === 400 && /thinking/i.test(e.message)) out = await sendOa(false);
+      else throw e;
+    }
+    if (!String(out || '').trim() && CFG.tuning?.retryOnFilter !== false && !maxTokensOverride) {
+      out = await sendOa(false, 0.9);
+    }
+    return payload.prefill ? payload.prefill + out : out;
+  }
+
+  function renderCrackBubbleHtml(raw) {
+    let text = String(raw || '')
+      .replace(/\[\/\/\]:\s*#\s*["'(][\s\S]*?["')]\s*(?:\n|$)/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+    const imgs = [];
+    text = text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (_, alt, src) => {
+      const token = `@@RPH_BRIDGE_IMG_${imgs.length}@@`;
+      imgs.push({ alt, src });
+      return token;
+    });
+    const escH = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    let safe = escH(text.trim());
+    safe = safe.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
+    safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    safe = safe.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    safe = safe.replace(/@@RPH_BRIDGE_IMG_(\d+)@@/g, (_, i) => {
+      const im = imgs[Number(i)];
+      return im ? `<span class="w-full pt-5 block"><img alt="${escH(im.alt)}" src="${escH(im.src)}" class="w-full rounded-lg cursor-pointer block"></span>` : '';
+    });
+    return safe.split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+  }
+
+  function updateLiveBubbleDom(targetMsgId, text) {
+    const applyOnce = () => {
+      let el = null;
+      if (targetMsgId) {
+        const escId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(targetMsgId) : targetMsgId;
+        el = document.querySelector(`[data-message-group-id="${escId}"] .wrtn-markdown`);
+      }
+      if (!el) {
+        const groups = [...document.querySelectorAll('[data-message-group-id]')];
+        if (groups.length) {
+          const rev = getComputedStyle(groups[0].parentElement).flexDirection === 'column-reverse';
+          const ordered = rev ? groups : groups.slice().reverse();
+          for (const g of ordered) {
+            if (g.querySelector('[data-role="user"]')) continue;
+            const md = g.querySelector('.wrtn-markdown');
+            if (md) { el = md; break; }
+          }
+        }
+      }
+      if (el) el.innerHTML = renderCrackBubbleHtml(text);
+    };
+    applyOnce();
+    setTimeout(applyOnce, 360);
+  }
+
+  function extractCreatorHudLines(firstPass) {
+    const matches = String(firstPass || '').match(/^[ \t]*\[\/\/\]:\s*#\s*["'(](?!RP_DRAWER\|)[^\n]+$/gm);
+    return matches ? matches.map(s => s.trim()).filter(Boolean) : [];
+  }
+
+  async function generateExternalReply(rid, room, opts = {}) {
+    let spec;
+    try {
+      spec = resolveActiveSpec(false);
+    } catch (e) {
+      notify(e.message, 'warn', 5500);
+      return '';
+    }
+    if (!spec) return '';
+    busyLabel = opts.draftToRewrite ? `${spec.providerName} 1차 계승 재집필 중` : `${spec.providerName} 응답 생성 중`;
+    paintUI();
+    try {
+      const payload = await buildExternalPayload(rid, room, spec, opts);
+      const reply = (await callExternalLlm(spec, payload)).trim();
+      if (!reply) throw new Error('외부 채팅 모델이 빈 응답을 반환했습니다. (토큰 상한 또는 필터 설정을 확인해 주세요)');
+      return reply;
+    } catch (e) {
+      notify(`채팅 모델 오류: ${String(e?.message || e)}`, 'error', 6500);
+      return '';
+    } finally {
+      busyLabel = '';
+      abortCurrent = null;
+      paintUI();
+    }
+  }
+
+  function onTurnDispatched({ rid, room, gateToken, kind, userText, baselineAssistantId }) {
+    if (!isExternalActive() || !rid) return;
+    const style = CFG.serverStyle === 'rewrite' ? 'rewrite' : 'direct';
+    const entry = {
+      rid: String(rid),
+      gateToken,
+      kind,
+      userText: String(userText || ''),
+      baselineAssistantId: String(baselineAssistantId || ''),
+      style,
+      at: Date.now(),
+      promise: null,
+    };
+    if (style === 'direct') {
+      entry.promise = generateExternalReply(String(rid), room, {
+        userText: entry.userText,
+        isReroll: kind === 'reroll',
+        excludeMsgId: kind === 'reroll' ? entry.baselineAssistantId : '',
+      });
+    }
+    flights.set(String(rid), entry);
+  }
+
+  function shouldReplaceCompleted(rid) {
+    return !!rid && (flights.has(String(rid)) || isExternalActive());
+  }
+
+  async function completeTurnReplacement(detail, room) {
+    const rid = String(detail?.apiChatId || apiChatIdOf(room) || '');
+    if (!rid) return false;
+    const entry = flights.get(rid) || null;
+    flights.delete(rid);
+    if (!entry && !isExternalActive()) return false;
+
+    let targetMsgId = String(detail?.messageId || '');
+    let firstPass = '';
+    try {
+      if (!targetMsgId) {
+        const head = await fetchRecentMessages(rid, 12);
+        const latestAi = head.find(m => messageRoleOf(m) === 'assistant');
+        targetMsgId = String(messageIdOf(latestAi) || '');
+      }
+      if (targetMsgId) {
+        const live = await fetchMessage(rid, targetMsgId, { anyText: true });
+        firstPass = messageOwnText(messageTextOf(live || '')).trim();
+      }
+    } catch (e) {
+      console.warn('[RP 도우미 · 채팅 모델] 1차 응답 확인 경미 오류', e);
+    }
+
+    const useRewrite = (entry ? entry.style : CFG.serverStyle) === 'rewrite';
+    let extText = '';
+    if (useRewrite) {
+      extText = await generateExternalReply(rid, room, {
+        userText: entry?.userText || '',
+        isReroll: (entry?.kind || detail?.kind) === 'reroll',
+        draftToRewrite: firstPass,
+        excludeMsgId: targetMsgId,
+      });
+    } else if (entry?.promise) {
+      extText = await entry.promise;
+    } else {
+      extText = await generateExternalReply(rid, room, {
+        userText: '',
+        isReroll: detail?.kind === 'reroll',
+        excludeMsgId: targetMsgId,
+      });
+    }
+
+    if (!extText || !targetMsgId) return false;
+
+    if (!useRewrite && CFG.params?.preserveCreatorHud !== false && firstPass) {
+      const huds = extractCreatorHudLines(firstPass).filter(h => !extText.includes(h));
+      if (huds.length) extText = `${extText.trimEnd()}\n\n${huds.join('\n')}`;
+    }
+
+    let safeText = clipUtfSafe(extText, SAFE_PATCH_MAX);
+    try {
+      await patchMessage(rid, targetMsgId, safeText);
+    } catch (e) {
+      if (safeText.length > FALLBACK_PATCH_MAX) {
+        safeText = clipUtfSafe(extText, FALLBACK_PATCH_MAX);
+        await patchMessage(rid, targetMsgId, safeText);
+      } else {
+        await copyPlainText(safeText).catch(() => {});
+        notify(`서버 메시지 교체 실패(클립보드에 임시 복사됨): ${String(e?.message || e)}`, 'warn', 7000);
+        return false;
+      }
+    }
+
+    RphHistory.invalidate(rid);
+    if (room) {
+      RUITurnSnapshots.delete(room);
+      U3.invalidate(room);
+    }
+    updateLiveBubbleDom(targetMsgId, safeText);
+    const modelName = activeMonitorLabel() || '외부 모델';
+    notify(useRewrite ? `${modelName} · 1차 설정·삽화 계승 재집필 반영 완료` : `${modelName} 응답 반영 완료`, 'success', 2800);
+    return true;
+  }
+
+  function view(room) {
+    const rid = String(apiChatIdOf(room) || '');
+    const engines = listEngines();
+    if (!engines.some(e => e.value === CFG.activeEngine)) {
+      CFG.activeEngine = 'native';
+      saveCfg();
+    }
+    const cur = engines.find(e => e.value === CFG.activeEngine) || engines[0];
+    const isExternal = cur.value !== 'native';
+    let spec = null;
+    try { spec = resolveActiveSpec(true); } catch (_) {}
+    const fam = CFG.tuning?.mode === 'auto' ? detectModelFamily(spec) : CFG.tuning?.mode;
+    const activeProf = CFG.tuning?.mode === 'off' ? null : (MODEL_TUNING_PROFILES[fam] || MODEL_TUNING_PROFILES.generic);
+
+    const providers = Object.entries(BUILTIN_PROVIDERS).map(([key, meta]) => {
+      const ki = keyInfo(key);
+      return {
+        key,
+        name: meta.name,
+        placeholder: ki.state === 'own' ? '전용 키 저장됨 · 새 키를 입력하면 교체' : meta.placeholder,
+        keyState: ki.state,
+        sub: ki.state === 'own'
+          ? '채팅 모델 전용 API 키를 사용 중이에요'
+          : ki.state === 'shared'
+          ? '설정 > 정리해 줄 AI에 등록된 API 키를 자동 공유 중이에요'
+          : 'API 키를 입력하면 이 제공자의 모델을 바로 고를 수 있어요',
+        extras: (CFG.extraModels && CFG.extraModels[key]) || [],
+      };
+    });
+
+    const rNote = (rid && NOTES.byRoom && NOTES.byRoom[rid]) || { sheet: '', memo: '' };
+    const totalChars =
+      String(NOTES.topSystem || '').length +
+      String(NOTES.bottomForce || '').length +
+      String(rNote.sheet || '').length +
+      String(rNote.memo || '').length;
+
+    const readyEngines = engines.filter(e => e.value === 'native' || e.ready || e.value === cur.value);
+    const quickSource = readyEngines.length > 1 ? readyEngines : engines;
+
+    return {
+      activeEngine: cur.value,
+      isExternal,
+      activeLabel: cur.shortLabel,
+      activeDesc: isExternal
+        ? `${cur.shortLabel} · ${CFG.serverStyle === 'rewrite' ? '1차 응답 계승 재집필' : '직접 생성 교체'}${activeProf ? ' · ' + activeProf.shortLabel : ''}`
+        : '크랙이 기본 제공하는 모델로 응답해요 (외부 API 소모 없음)',
+      subtitle: isExternal
+        ? `${cur.shortLabel} 사용 중${activeProf ? ' · ' + activeProf.shortLabel : ''}`
+        : '크랙 기본 모델 사용 중 · 외부 채팅 모델 및 서사 튜닝 대기',
+      serverStyle: CFG.serverStyle === 'rewrite' ? 'rewrite' : 'direct',
+      busy: !!busyLabel,
+      busyLabel,
+      testing,
+      engineOptions: engines.map(e => [e.value, e.label]),
+      quickOptions: quickSource.map(e => [e.value, e.shortLabel]),
+      providers,
+      customEndpoints: (CFG.customEndpoints || []).map(ep => ({ ...ep, hasKey: !!String(ep.apiKey || '').trim() })),
+      params: { ...CFG.params },
+      tuning: {
+        mode: CFG.tuning?.mode || 'auto',
+        antiSycophancy: CFG.tuning?.antiSycophancy !== false,
+        erpContinuity: CFG.tuning?.erpContinuity !== false,
+        retryOnFilter: CFG.tuning?.retryOnFilter !== false,
+      },
+      tuningDesc: CFG.tuning?.mode === 'off'
+        ? '별도 서사 튜닝 지침을 넣지 않고 순정 상태로 호출해요'
+        : activeProf
+        ? `${activeProf.shortLabel} — ${activeProf.desc}`
+        : '선택한 모델 계열에 맞춰 자동 보정해요',
+      tuningProfiles: Object.values(MODEL_TUNING_PROFILES).map(p => ({
+        id: p.id,
+        label: p.shortLabel,
+        desc: p.desc,
+        active: !!activeProf && activeProf.id === p.id && isExternal,
+        customized: !!(CFG.tuning?.overrides?.[p.id] && (CFG.tuning.overrides[p.id].top || CFG.tuning.overrides[p.id].bottom)),
+      })),
+      notes: {
+        topSystem: NOTES.topSystem || '',
+        bottomForce: NOTES.bottomForce || '',
+        prefill: NOTES.prefill || '',
+        roomSheet: rNote.sheet || '',
+        roomMemo: rNote.memo || '',
+        totalChars,
+      },
+      nativeNote: { enabled: !!CFG.nativeNote?.enabled },
+    };
+  }
+
+  function bind(sub, val) {
+    const rid = String(apiChatIdOf(state.currentRoom) || '');
+    if (sub === 'activeEngine') {
+      const next = String(val || 'native');
+      if (next !== 'native') {
+        const prev = CFG.activeEngine;
+        CFG.activeEngine = next;
+        try {
+          resolveActiveSpec(false);
+        } catch (e) {
+          CFG.activeEngine = prev;
+          paintUI();
+          throw e;
+        }
+      } else {
+        CFG.activeEngine = 'native';
+      }
+      saveCfg();
+      notify(CFG.activeEngine === 'native' ? '크랙 기본 모델로 전환했어요.' : `채팅 모델을 ‘${activeMonitorLabel()}’(으)로 전환했어요.`, 'success', 2400);
+      return;
+    }
+    if (sub && sub.startsWith('key.')) {
+      const prov = sub.slice(4);
+      const clean = String(val || '').trim();
+      if (!clean) return;
+      CFG.keys[prov] = clean;
+      saveCfg();
+      const el = document.querySelector(`#rph-root input[data-bind="bridge:${sub}"]`);
+      if (el) el.value = '';
+      notify(`${BUILTIN_PROVIDERS[prov]?.name || prov} 전용 API 키를 저장했어요.`, 'success', 2400);
+      return;
+    }
+    if (sub === 'maxTokens') { CFG.params.maxTokens = Math.max(512, Math.min(16384, Number(val) || 4096)); saveCfg(); return; }
+    if (sub === 'contextTurns') { CFG.params.contextTurns = Math.max(10, Math.min(300, Number(val) || 80)); saveCfg(); return; }
+    if (sub === 'includeRphMemory') { CFG.params.includeRphMemory = !!val; saveCfg(); return; }
+    if (sub === 'includeStoryInfo') { CFG.params.includeStoryInfo = !!val; saveCfg(); return; }
+    if (sub === 'autoLoadMyWork') { CFG.params.autoLoadMyWork = !!val; saveCfg(); return; }
+    if (sub === 'preserveCreatorHud') { CFG.params.preserveCreatorHud = !!val; saveCfg(); return; }
+    if (sub === 'sendTemperature') { CFG.params.sendTemperature = !!val; saveCfg(); return; }
+    if (sub === 'temperature') { CFG.params.temperature = Math.max(0, Math.min(2, Number(val) || 0.85)); saveCfg(); return; }
+    if (sub === 'tuningMode') { CFG.tuning.mode = String(val || 'auto'); saveCfg(); return; }
+    if (sub === 'antiSycophancy') { CFG.tuning.antiSycophancy = !!val; saveCfg(); return; }
+    if (sub === 'erpContinuity') { CFG.tuning.erpContinuity = !!val; saveCfg(); return; }
+    if (sub === 'retryOnFilter') { CFG.tuning.retryOnFilter = !!val; saveCfg(); return; }
+    if (sub === 'nativeNoteSync') { CFG.nativeNote.enabled = !!val; saveCfg(); return; }
+    if (sub === 'topSystem' || sub === 'bottomForce' || sub === 'prefill') {
+      NOTES[sub] = String(val ?? '');
+      saveNotes();
+      return;
+    }
+    if ((sub === 'roomSheet' || sub === 'roomMemo') && rid) {
+      NOTES.byRoom[rid] = { ...(NOTES.byRoom[rid] || { sheet: '', memo: '' }), [sub === 'roomSheet' ? 'sheet' : 'memo']: String(val ?? '') };
+      saveNotes();
+    }
+  }
+
+  function setStyle(style) {
+    CFG.serverStyle = style === 'rewrite' ? 'rewrite' : 'direct';
+    saveCfg();
+    notify(CFG.serverStyle === 'rewrite' ? '1차 응답 계승 재집필 모드로 바꿨어요.' : '직접 생성 교체 모드로 바꿨어요.', 'info', 2200);
+  }
+
+  function clearDedicatedKey(prov) {
+    if (!CFG.keys?.[prov]) return;
+    CFG.keys[prov] = '';
+    if (String(CFG.activeEngine || '').startsWith(prov + ':') && !keyInfo(prov).key) {
+      CFG.activeEngine = 'native';
+    }
+    saveCfg();
+    notify(`${BUILTIN_PROVIDERS[prov]?.name || prov} 전용 키를 비웠어요.`, 'info', 2400);
+  }
+
+  async function testActiveConnection() {
+    if (testing) return;
+    const spec = resolveActiveSpec(false);
+    if (!spec) {
+      notify('외부 채팅 모델을 먼저 선택해 주세요.', 'warn');
+      return;
+    }
+    testing = true;
+    paintUI();
+    try {
+      const reply = await callExternalLlm(
+        spec,
+        {
+          systemTop: '연결 테스트입니다. 다른 말 없이 OK 두 글자만 답하세요.',
+          bottomForce: '',
+          prefill: '',
+          messages: [{ role: 'user', content: 'OK라고 답해 주세요.' }],
+        },
+        { maxTokensOverride: 64 }
+      );
+      notify(`${spec.providerName} 연결 성공 · 응답: ${String(reply || '').trim().slice(0, 40) || '확인됨'}`, 'success', 4500);
+    } catch (e) {
+      notify(`연결 테스트 실패: ${String(e?.message || e)}`, 'error', 6500);
+    } finally {
+      testing = false;
+      paintUI();
+    }
+  }
+
+  async function openPreviewSheet() {
+    const room = state.currentRoom;
+    const rid = String(apiChatIdOf(room) || '');
+    let spec = null;
+    try { spec = resolveActiveSpec(true); } catch (_) {}
+    const payload = await RLOG.show('프롬프트 조립 확인 중…', () => buildExternalPayload(rid, room, spec));
+    const fullText =
+      `=== [System Top (${payload.systemTop.length.toLocaleString()}자)] ===\n${payload.systemTop}\n\n` +
+      (payload.bottomForce ? `=== [Post-History 강제 지침 (${payload.bottomForce.length.toLocaleString()}자)] ===\n${payload.bottomForce}\n\n` : '') +
+      (payload.prefill ? `=== [응답 시작 프리필] ===\n${payload.prefill}\n\n` : '') +
+      `=== [전송 대화 내역 (${payload.messages.length}개 메시지)] ===\n` +
+      payload.messages.map((m, i) => `[${i + 1}] ${m.role.toUpperCase()}: ${m.content.slice(0, 220)}${m.content.length > 220 ? '…' : ''}`).join('\n\n');
+    RUI.openSheet('viewer', {
+      title: '외부 채팅 모델 프롬프트 미리보기',
+      desc: `${spec ? spec.providerName : '크랙 기본 모델(가상 조립)'} · 상단 ${payload.systemTop.length.toLocaleString()}자 · 대화 ${payload.messages.length}개`,
+      text: fullText,
+      plain: true,
+    });
+  }
+
+  function openAddModelSheet(prov) {
+    const meta = BUILTIN_PROVIDERS[prov];
+    if (!meta) return;
+    RUI.openSheet('bridgeAddModel', {
+      prov,
+      provName: meta.name,
+      placeholder: '예: ' + (meta.sampleModel || ''),
+      draft: { modelId: '', label: '' },
+    });
+  }
+
+  function saveAddModelSheet(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d) return;
+    const id = String(d.draft?.modelId || '').trim();
+    const label = String(d.draft?.label || '').trim() || id;
+    if (!id) throw Error('모델 ID를 입력해 주세요.');
+    const list = (CFG.extraModels[d.prov] = Array.isArray(CFG.extraModels[d.prov]) ? CFG.extraModels[d.prov] : []);
+    if (!list.some(m => m[0] === id)) list.push([id, label]);
+    if (keyInfo(d.prov).key) CFG.activeEngine = `${d.prov}:${id}`;
+    saveCfg();
+    RUI.closeSheet(d, true);
+    notify(`‘${label}’ 모델을 목록에 추가했어요.`, 'success', 2600);
+  }
+
+  function deleteExtraModel(arg) {
+    const [prov, id] = String(arg || '').split('|');
+    if (!prov || !id || !Array.isArray(CFG.extraModels?.[prov])) return;
+    CFG.extraModels[prov] = CFG.extraModels[prov].filter(m => m[0] !== id);
+    if (CFG.activeEngine === `${prov}:${id}`) CFG.activeEngine = 'native';
+    saveCfg();
+    notify('추가 모델을 목록에서 지웠어요.', 'info', 2200);
+  }
+
+  function openCustomEpSheet(epId = '') {
+    const existing = epId ? (CFG.customEndpoints || []).find(x => x.id === epId) : null;
+    RUI.openSheet('bridgeCustomEp', {
+      isNew: !existing,
+      epId: existing ? existing.id : '',
+      hasSavedKey: !!existing?.apiKey,
+      draft: {
+        label: existing?.label || '',
+        baseUrl: existing?.baseUrl || 'https://api.x.ai/v1',
+        modelId: existing?.modelId || '',
+        apiKey: '',
+      },
+    });
+  }
+
+  function saveCustomEpSheet(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d) return;
+    const baseUrl = String(d.draft?.baseUrl || '').trim();
+    const modelId = String(d.draft?.modelId || '').trim();
+    const label = String(d.draft?.label || '').trim() || modelId;
+    const typedKey = String(d.draft?.apiKey || '').trim();
+    if (!baseUrl || !modelId) throw Error('Base URL과 모델 ID를 모두 입력해 주세요.');
+    const existing = d.epId ? (CFG.customEndpoints || []).find(x => x.id === d.epId) : null;
+    const apiKey = typedKey || existing?.apiKey || '';
+    if (!apiKey) throw Error('API 키를 입력해 주세요. (인증 없는 로컬 서버라면 local을 입력하세요)');
+    if (existing) {
+      Object.assign(existing, { label, baseUrl, modelId, apiKey });
+      CFG.activeEngine = `custom:${existing.id}`;
+    } else {
+      const id = 'ep_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      CFG.customEndpoints.push({ id, label, baseUrl, modelId, apiKey });
+      CFG.activeEngine = `custom:${id}`;
+    }
+    saveCfg();
+    RUI.closeSheet(d, true);
+    notify(`커스텀 서버 ‘${label}’을 저장했어요.`, 'success', 2600);
+  }
+
+  function deleteCustomEp(epId) {
+    const hit = (CFG.customEndpoints || []).find(x => x.id === epId);
+    if (!hit || !confirm(`커스텀 서버 ‘${hit.label || hit.modelId}’을 삭제할까요?`)) return;
+    CFG.customEndpoints = (CFG.customEndpoints || []).filter(x => x.id !== epId);
+    if (CFG.activeEngine === `custom:${epId}`) CFG.activeEngine = 'native';
+    saveCfg();
+    notify('커스텀 서버를 삭제했어요.', 'info', 2200);
+  }
+
+  function openOpenRouterSearch() {
+    const d = RUI.openSheet('bridgeOrModels', { loading: true, error: '', models: [], draft: { query: '' } });
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url: 'https://openrouter.ai/api/v1/models',
+      timeout: 15000,
+      onload(resp) {
+        const live = RUI.ui.dlg(d.id);
+        if (!live) return;
+        live.loading = false;
+        try {
+          const j = JSON.parse(resp.responseText || '{}');
+          const addedSet = new Set([
+            ...BUILTIN_PROVIDERS.openrouter.presets.map(m => m[0]),
+            ...((CFG.extraModels?.openrouter || []).map(m => m[0])),
+          ]);
+          live.models = (j.data || []).map(m => ({
+            id: String(m.id || ''),
+            name: String(m.name || m.id || ''),
+            ctx: Number(m.context_length) || 0,
+            added: addedSet.has(String(m.id || '')),
+          })).filter(m => m.id);
+        } catch (e) {
+          live.error = '모델 목록 파싱 실패: ' + String(e?.message || e);
+        }
+        paintUI();
+      },
+      onerror() {
+        const live = RUI.ui.dlg(d.id);
+        if (live) { live.loading = false; live.error = 'OpenRouter 모델 목록 서버 연결에 실패했습니다.'; paintUI(); }
+      },
+      ontimeout() {
+        const live = RUI.ui.dlg(d.id);
+        if (live) { live.loading = false; live.error = 'OpenRouter 목록 조회 시간이 초과되었습니다.'; paintUI(); }
+      },
+    });
+  }
+
+  function pickOpenRouterModel(arg) {
+    const [dlgId, modelId] = String(arg || '').split('|');
+    const d = RUI.ui.dlg(dlgId);
+    if (!modelId) return;
+    const hit = d?.models?.find(m => m.id === modelId);
+    const label = hit?.name ? `OpenRouter · ${hit.name}` : `OpenRouter · ${modelId}`;
+    const list = (CFG.extraModels.openrouter = Array.isArray(CFG.extraModels.openrouter) ? CFG.extraModels.openrouter : []);
+    if (!BUILTIN_PROVIDERS.openrouter.presets.some(m => m[0] === modelId) && !list.some(m => m[0] === modelId)) {
+      list.push([modelId, label]);
+    }
+    if (keyInfo('openrouter').key) {
+      CFG.activeEngine = `openrouter:${modelId}`;
+      notify(`‘${label}’ 모델을 추가하고 선택했어요.`, 'success', 2600);
+    } else {
+      notify(`‘${label}’ 모델을 목록에 추가했어요. OpenRouter API 키를 입력하면 바로 선택할 수 있어요.`, 'info', 4000);
+    }
+    saveCfg();
+    if (d) RUI.closeSheet(d, true);
+  }
+
+  function openTuningSheet(profileId) {
+    const p = MODEL_TUNING_PROFILES[profileId];
+    if (!p) return;
+    const ov = CFG.tuning?.overrides?.[profileId];
+    const base = defaultProfilePair(profileId);
+    RUI.openSheet('bridgeTuningEdit', {
+      profileId,
+      title: p.shortLabel,
+      draft: {
+        top: ov && (ov.top || ov.bottom) ? ov.top || '' : base.top,
+        bottom: ov && (ov.top || ov.bottom) ? ov.bottom || '' : base.bottom,
+      },
+    });
+  }
+
+  function resetTuningSheet(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d) return;
+    const base = defaultProfilePair(d.profileId);
+    d.draft.top = base.top;
+    d.draft.bottom = base.bottom;
+    notify('기본 튜닝 지침을 불러왔어요. [저장]을 누르면 적용됩니다.', 'info', 2500);
+  }
+
+  function saveTuningSheet(dlgId) {
+    const d = RUI.ui.dlg(dlgId);
+    if (!d) return;
+    const base = defaultProfilePair(d.profileId);
+    const top = String(d.draft?.top || '').trim();
+    const bottom = String(d.draft?.bottom || '').trim();
+    CFG.tuning.overrides ||= {};
+    if (top === base.top && bottom === base.bottom) {
+      delete CFG.tuning.overrides[d.profileId];
+    } else {
+      CFG.tuning.overrides[d.profileId] = { top, bottom };
+    }
+    saveCfg();
+    RUI.closeSheet(d, true);
+    notify(`${d.title} 지침을 저장했어요.`, 'success', 2400);
+  }
+
+  function exportJson() {
+    const safeCfg = structuredClone(CFG);
+    safeCfg.keys = { gemini: '', claude: '', openrouter: '', deepseek: '', openai: '' };
+    safeCfg.customEndpoints = (safeCfg.customEndpoints || []).map(ep => ({ ...ep, apiKey: '' }));
+    const payload = {
+      format: 'rph-bridge-backup-v1',
+      exportedAt: new Date().toISOString(),
+      config: safeCfg,
+      notes: NOTES,
+    };
+    downloadText(JSON.stringify(payload, null, 2), `RP도우미_채팅모델_확장노트_${Date.now()}.json`, 'application/json');
+    notify('확장 노트 · 튜닝 설정 JSON 저장을 요청했어요. (API 키는 제외됨)', 'success', 3200);
+  }
+
+  function importJson() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    pickFile(input, async () => {
+      const f = input.files?.[0];
+      if (!f) return;
+      try {
+        const data = await readImportedJsonFile(f, { maxBytes: 10 * 1024 * 1024, strict: true });
+        const inNotes = data?.notes && typeof data.notes === 'object' ? data.notes : null;
+        const inCfg = data?.config && typeof data.config === 'object' ? data.config : null;
+        if (!inNotes && !inCfg) throw Error('유효한 확장 노트 · 채팅 모델 백업 JSON이 아닙니다.');
+        if (inNotes) {
+          NOTES = {
+            topSystem: String(inNotes.topSystem ?? NOTES.topSystem ?? ''),
+            bottomForce: String(inNotes.bottomForce ?? NOTES.bottomForce ?? ''),
+            prefill: String(inNotes.prefill ?? NOTES.prefill ?? ''),
+            byRoom: { ...(NOTES.byRoom || {}), ...(inNotes.byRoom && typeof inNotes.byRoom === 'object' ? inNotes.byRoom : {}) },
+          };
+          saveNotes();
+        }
+        if (inCfg) {
+          if (inCfg.tuning?.overrides && typeof inCfg.tuning.overrides === 'object') {
+            CFG.tuning.overrides = { ...CFG.tuning.overrides, ...inCfg.tuning.overrides };
+          }
+          if (inCfg.extraModels && typeof inCfg.extraModels === 'object') {
+            for (const k of Object.keys(BUILTIN_PROVIDERS)) {
+              if (Array.isArray(inCfg.extraModels[k])) {
+                const cur = CFG.extraModels[k] || [];
+                for (const row of inCfg.extraModels[k]) {
+                  if (Array.isArray(row) && row[0] && !cur.some(x => x[0] === row[0])) cur.push([String(row[0]), String(row[1] || row[0])]);
+                }
+                CFG.extraModels[k] = cur;
+              }
+            }
+          }
+          saveCfg();
+        }
+        paintUI();
+        notify('확장 노트 · 튜닝 백업을 불러왔어요.', 'success', 3200);
+      } catch (e) {
+        notify(`가져오기 실패: ${String(e?.message || e)}`, 'error', 5000);
+      } finally {
+        input.value = '';
+      }
+    });
+  }
+
+  function abortGeneration() {
+    if (abortCurrent) abortCurrent();
+  }
+
+  return {
+    isExternalActive,
+    needsNativeNoteSync,
+    activeMonitorLabel,
+    busyView,
+    syncNativeNoteBeforeSend,
+    onTurnDispatched,
+    shouldReplaceCompleted,
+    completeTurnReplacement,
+    view,
+    bind,
+    setStyle,
+    clearDedicatedKey,
+    testActiveConnection,
+    openPreviewSheet,
+    openAddModelSheet,
+    saveAddModelSheet,
+    deleteExtraModel,
+    openCustomEpSheet,
+    saveCustomEpSheet,
+    deleteCustomEp,
+    openOpenRouterSearch,
+    pickOpenRouterModel,
+    openTuningSheet,
+    resetTuningSheet,
+    saveTuningSheet,
+    exportJson,
+    importJson,
+    abortGeneration,
+  };
+})();
+
 const WUI_ADAPTER={isChatPath:path=>!!getChatIdFromPath(path),vm:WUIReadModel,monitor:WUIReadMonitor,streaming:()=>!!state.currentRoom&&backgroundWorkPending(apiChatIdOf(state.currentRoom)),act:Object.fromEntries(Object.entries(WUI_ACTION_MAP).map(([name,action])=>[name,async arg=>{const ok=await WUIInvoke(action,arg);if(ok)RUIRefreshSettings();return ok;}])),bind:{},save:WUISaveEditor,remove:WUIRemoveEditor,
  onOpen(){void RphHeldUI.refresh().catch(()=>{});void WUIOnOpen().catch(e=>notify(e.message,'error'));},onClose(){state.modal=null;},onNav(tab,sub){void RphHeldUI.refresh().catch(()=>{});if(tab==='lore')rphRefreshRoomNames();state.v2Tab=tab;state.v2MemoryView=sub==='char'?'character':tab==='cognition'?'cog-'+(sub==='review'?'reviews':'facts'):sub||state.v2MemoryView;v2ScheduleAsyncRefresh(state.currentRoom);},onRoute(){WUICache.settings.clear();},loadLayout(){try{return JSON.parse(localStorage.getItem('rph-m3-layout')||'null');}catch{return null;}},saveLayout(layout){localStorage.setItem('rph-m3-layout',JSON.stringify(layout));},copy:copyPlainText};
+WUI_ADAPTER.bind.bridge = (v, sub) => RphBridge.bind(sub, v);
+Object.assign(WUI_ADAPTER.act, {
+ bridgeStyle: s => RphBridge.setStyle(s),
+ bridgeClearKey: p => RphBridge.clearDedicatedKey(p),
+ bridgeTest: () => RphBridge.testActiveConnection(),
+ bridgeAbort: () => RphBridge.abortGeneration(),
+ bridgePreview: () => RphBridge.openPreviewSheet(),
+ bridgeAddModelOpen: p => RphBridge.openAddModelSheet(p),
+ bridgeAddModelSave: id => RphBridge.saveAddModelSheet(id),
+ bridgeDelModel: arg => RphBridge.deleteExtraModel(arg),
+ bridgeEpOpen: id => RphBridge.openCustomEpSheet(id),
+ bridgeEpSave: id => RphBridge.saveCustomEpSheet(id),
+ bridgeEpDel: id => RphBridge.deleteCustomEp(id),
+ bridgeOrSearch: () => RphBridge.openOpenRouterSearch(),
+ bridgeOrPick: arg => RphBridge.pickOpenRouterModel(arg),
+ bridgeTuningOpen: id => RphBridge.openTuningSheet(id),
+ bridgeTuningDefault: id => RphBridge.resetTuningSheet(id),
+ bridgeTuningSave: id => RphBridge.saveTuningSheet(id),
+ bridgeExport: () => RphBridge.exportJson(),
+ bridgeImport: () => RphBridge.importJson(),
+});
 Object.assign(WUI_ADAPTER.act,{
  heldDiscard:arg=>RphHeldUI.discard(arg),heldQueueOpen:domain=>RphHeldUI.openQueue(domain),heldMore:key=>RphHeldUI.more(key),heldJobDone:arg=>RphHeldUI.jobDone(arg),relHeldApply:id=>RphRelationships.openHeld(id),
  heldQueueExport:id=>RphHeldUI.queueAction(id,'export'),heldQueueDismiss:id=>RphHeldUI.queueAction(id,'dismiss'),heldQueueMove:id=>RphHeldUI.queueAction(id,'move'),
